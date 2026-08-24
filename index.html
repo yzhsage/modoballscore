@@ -275,14 +275,15 @@
   .loading-screen { display: flex; align-items: center; justify-content: center; height: 100%; font-family: 'Fredoka', sans-serif; color: #64748B; font-size: 18px; font-weight: 700; }
   .main-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
-  @media (max-width: 390px) {
-    .header { padding: 12px; gap: 6px; }
-    .header-brand { gap: 6px; }
-    .header-logo { width: 34px; height: 34px; flex-basis: 34px; border-radius: 9px; }
-    .header-title { font-size: 15px; letter-spacing: 0; }
-    .header-right { gap: 5px; }
+  @media (max-width: 520px) {
+    /* 手機版：品牌列與操作列分開，避免標題被同步狀態／切換器遮住 */
+    .header { padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
+    .header-brand { flex: 1 1 100%; gap: 7px; min-width: 0; }
+    .header-logo { width: 36px; height: 36px; flex-basis: 36px; border-radius: 9px; }
+    .header-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; letter-spacing: 0; }
+    .header-right { width: 100%; justify-content: flex-end; gap: 6px; }
     .whoami { gap: 2px; }
-    .whoami button { padding: 5px 8px; font-size: 12px; }
+    .whoami button { padding: 5px 10px; font-size: 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
