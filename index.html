@@ -3,8 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>多多 ＆ 球球 記分本 🌈</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>" />
+<title>多多與球球記分本</title>
+<link rel="icon" type="image/svg+xml" href="./modoball-score-icon.svg" />
+<link rel="icon" type="image/png" sizes="512x512" href="./modoball-score-icon-512.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./modoball-score-icon-180.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#FFF4D6" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="多多球球" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -56,7 +63,9 @@
     flex-shrink: 0;
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
   }
-  .header-title { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+  .header-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .header-logo { width: 40px; height: 40px; flex: 0 0 40px; display: block; border-radius: 11px; }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
   .header-title .b { color: #118AB2; text-shadow: 1px 1px 0 #E0F2FE; }
   .header-title .r { color: #FF6B6B; text-shadow: 1px 1px 0 #FFE4E6; }
   .header-right { display: flex; align-items: center; gap: 8px; }
@@ -265,6 +274,16 @@
 
   .loading-screen { display: flex; align-items: center; justify-content: center; height: 100%; font-family: 'Fredoka', sans-serif; color: #64748B; font-size: 18px; font-weight: 700; }
   .main-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  @media (max-width: 390px) {
+    .header { padding: 12px; gap: 6px; }
+    .header-brand { gap: 6px; }
+    .header-logo { width: 34px; height: 34px; flex-basis: 34px; border-radius: 9px; }
+    .header-title { font-size: 15px; letter-spacing: 0; }
+    .header-right { gap: 5px; }
+    .whoami { gap: 2px; }
+    .whoami button { padding: 5px 8px; font-size: 12px; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -1471,7 +1490,10 @@ function App() {
       ) : (
         <>
           <div className="header">
-            <div className="header-title">✨ <span className="b">多多</span> ＆ <span className="r">球球</span> 記分本 ✨</div>
+            <div className="header-brand">
+              <img className="header-logo" src="./modoball-score-icon.svg" alt="" width="40" height="40" aria-hidden="true" />
+              <div className="header-title"><span className="b">多多</span> ＆ <span className="r">球球</span> 記分本</div>
+            </div>
             <div className="header-right">
               <div className={`sync-dot ${syncStatus}`} title={syncStatus === 'ok' ? '雲端同步正常' : syncStatus === 'error' ? '無法連線雲端資料庫' : '連線中...'} />
               <div className="whoami">

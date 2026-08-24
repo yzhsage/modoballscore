@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">多多與球球記分本圖示</title>
+  <desc id="desc">彩虹、星星與兩個小夥伴組成的兒童記分本圖示</desc>
+
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFDF2"/>
+      <stop offset="1" stop-color="#FFF4D6"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFDF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- App tile -->
+  <rect x="12" y="12" width="488" height="488" rx="116" fill="url(#tile)" stroke="#193B68" stroke-width="16"/>
+
+  <!-- Cheerful confetti, kept inside the safe area -->
+  <circle cx="82" cy="110" r="11" fill="#FFD166"/>
+  <circle cx="430" cy="112" r="10" fill="#06D6A0"/>
+  <circle cx="72" cy="390" r="9" fill="#A855F7"/>
+  <circle cx="448" cy="388" r="11" fill="#FF6B6B"/>
+  <path d="M116 86l8 14 15 4-12 9 2 16-13-8-14 7 4-15-11-11 16-1z" fill="#FF9F1C" stroke="#193B68" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M396 78l6 12 13 3-10 8 2 13-11-6-11 6 3-13-10-8 13-2z" fill="#38BDF8" stroke="#193B68" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Rainbow arch -->
+  <path d="M92 274a164 164 0 0 1 328 0" fill="none" stroke="#193B68" stroke-width="70" stroke-linecap="round"/>
+  <path d="M92 274a164 164 0 0 1 328 0" fill="none" stroke="#FF6B6B" stroke-width="54" stroke-linecap="round"/>
+  <path d="M114 274a142 142 0 0 1 284 0" fill="none" stroke="#FFD166" stroke-width="38" stroke-linecap="round"/>
+  <path d="M137 274a119 119 0 0 1 238 0" fill="none" stroke="#38BDF8" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- Two companion tokens behind the score card -->
+  <g stroke="#193B68" stroke-width="11" stroke-linejoin="round">
+    <path d="M126 202c-18-30-1-52 20-53 16 0 28 11 29 30" fill="#38BDF8"/>
+    <circle cx="118" cy="284" r="61" fill="#38BDF8"/>
+    <circle cx="394" cy="284" r="61" fill="#FB7185"/>
+    <path d="M367 179c2-19 14-30 29-30 22 1 38 23 20 53" fill="#FB7185"/>
+  </g>
+  <g fill="#193B68">
+    <circle cx="100" cy="276" r="7"/>
+    <circle cx="134" cy="276" r="7"/>
+    <circle cx="376" cy="276" r="7"/>
+    <circle cx="410" cy="276" r="7"/>
+  </g>
+  <g fill="none" stroke="#193B68" stroke-width="7" stroke-linecap="round">
+    <path d="M105 302q13 14 26 0"/>
+    <path d="M381 302q13 14 26 0"/>
+  </g>
+  <circle cx="95" cy="296" r="8" fill="#FF6B6B"/>
+  <circle cx="149" cy="296" r="8" fill="#FF6B6B"/>
+  <circle cx="371" cy="296" r="8" fill="#FFB4C1"/>
+  <circle cx="425" cy="296" r="8" fill="#FFB4C1"/>
+
+  <!-- Central score card -->
+  <path d="M92 222q0-46 46-46h236q46 0 46 46v142q0 42-34 60l-108 57-108-57q-34-18-34-60z" fill="#193B68"/>
+  <path d="M107 224q0-33 33-33h232q33 0 33 33v135q0 29-25 43l-107 57-107-57q-25-14-25-43z" fill="url(#card)"/>
+
+  <!-- Star of achievement -->
+  <path d="M256 212l16 34 37 5-27 26 7 37-33-18-33 18 7-37-27-26 37-5z" fill="#FFD166" stroke="#193B68" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- Simple score bars: five cheerful grades without relying on text -->
+  <g stroke="#193B68" stroke-width="7" stroke-linejoin="round">
+    <rect x="146" y="323" width="34" height="43" rx="12" fill="#06D6A0"/>
+    <rect x="191" y="305" width="34" height="61" rx="12" fill="#84CC16"/>
+    <rect x="236" y="286" width="34" height="80" rx="12" fill="#38BDF8"/>
+    <rect x="281" y="305" width="34" height="61" rx="12" fill="#FFD166"/>
+    <rect x="326" y="323" width="34" height="43" rx="12" fill="#FB7185"/>
+  </g>
+
+  <!-- Small baseline gives the mark a stable, app-icon silhouette -->
+  <path d="M146 390h220" stroke="#193B68" stroke-width="9" stroke-linecap="round"/>
+</svg>
