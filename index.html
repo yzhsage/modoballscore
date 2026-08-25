@@ -137,9 +137,34 @@
   .daytype-badge { margin-top: 6px; border: 2px solid transparent; border-radius: 100px; padding: 4px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: 'Fredoka', sans-serif; transition: all .15s ease; }
   .daytype-badge.school { background: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
   .daytype-badge.holiday { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
-  .daytype-editor { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+  .daytype-editor { display: flex; gap: 6px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
   .daytype-opt { border: 2px solid #CBD5E1; background: #fff; border-radius: 100px; padding: 4px 10px; font-size: 11px; cursor: pointer; font-weight: 700; }
   .daytype-opt.selected { border-color: #2D3142; background: #2D3142; color: #fff; }
+  .daytype-range-link { border: 2px solid #7C3AED; background: #F5F3FF; color: #6D28D9; border-radius: 100px; padding: 4px 10px; font-size: 11px; cursor: pointer; font-weight: 700; }
+  .daytype-range-hint { margin-top: 5px; color: #6D28D9; font-size: 11px; font-weight: 700; }
+  .daytype-range-card { margin-top: 14px; padding: 14px; background: #FFFDF2; border: 2.5px solid #FDE68A; border-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+  .daytype-range-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .daytype-range-title { color: #92400E; font-size: 15px; font-weight: 700; }
+  .daytype-range-subtitle { margin-top: 3px; color: #A16207; font-size: 11px; font-weight: 600; line-height: 1.45; }
+  .daytype-range-close { border: 0; background: transparent; color: #92400E; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+  .daytype-range-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .daytype-range-field { display: flex; flex-direction: column; gap: 4px; color: #78350F; font-size: 11px; font-weight: 700; }
+  .daytype-range-input { width: 100%; min-width: 0; border: 2px solid #FCD34D; border-radius: 11px; padding: 8px 9px; color: #334155; background: #fff; font: 600 13px inherit; }
+  .daytype-range-input:focus { outline: none; border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,.16); }
+  .daytype-range-type { display: flex; gap: 8px; margin-top: 10px; }
+  .daytype-range-choice { flex: 1; border: 2px solid #CBD5E1; border-radius: 12px; padding: 8px; background: #fff; color: #64748B; cursor: pointer; font-size: 12px; font-weight: 700; }
+  .daytype-range-choice.school.selected { border-color: #38BDF8; background: #E0F2FE; color: #0369A1; }
+  .daytype-range-choice.holiday.selected { border-color: #FBBF24; background: #FEF3C7; color: #92400E; }
+  .daytype-range-save { width: 100%; margin-top: 10px; border: 0; border-radius: 12px; padding: 10px; background: #7C3AED; color: #fff; cursor: pointer; font-size: 13px; font-weight: 700; box-shadow: 0 3px 0 #5B21B6; }
+  .daytype-range-save:active { transform: translateY(2px); box-shadow: none; }
+  .daytype-range-error { margin-top: 7px; color: #DC2626; font-size: 11px; font-weight: 700; }
+  .daytype-range-list { display: flex; flex-direction: column; gap: 7px; margin-top: 13px; }
+  .daytype-range-list-title { color: #92400E; font-size: 12px; font-weight: 700; }
+  .daytype-range-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid #FDE68A; border-radius: 12px; padding: 8px 9px; background: #fff; }
+  .daytype-range-item-info { min-width: 0; color: #334155; font-size: 12px; font-weight: 700; }
+  .daytype-range-item-info small { display: block; margin-top: 2px; color: #64748B; font-size: 10px; font-weight: 600; }
+  .daytype-range-delete { flex: 0 0 auto; border: 2px solid #FDA4AF; border-radius: 9px; padding: 5px 8px; background: #FFF1F2; color: #BE123C; cursor: pointer; font-size: 11px; font-weight: 700; }
+  .daytype-range-empty { color: #A16207; font-size: 11px; font-weight: 600; }
 
   /* 評分項目列表 */
   .item-list { display: flex; flex-direction: column; gap: 12px; }
@@ -284,6 +309,7 @@
     .header-right { width: 100%; justify-content: flex-end; gap: 6px; }
     .whoami { gap: 2px; }
     .whoami button { padding: 5px 10px; font-size: 12px; }
+    .daytype-range-fields { grid-template-columns: 1fr; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -385,6 +411,55 @@ function normalizeChildData(value) {
     deductions: normalizeCollection(source.deductions),
   };
 }
+function emptyDayTypeSettings() {
+  return {
+    duoduo: { overrides: {}, ranges: [] },
+    qiuqiu: { overrides: {}, ranges: [] },
+  };
+}
+function normalizeDayTypeSettings(value) {
+  const source = value && typeof value === 'object' ? value : {};
+  const normalizeChildRules = (childValue) => {
+    const child = childValue && typeof childValue === 'object' ? childValue : {};
+    const rawOverrides = child.overrides && typeof child.overrides === 'object' ? child.overrides : {};
+    const overrides = Object.fromEntries(Object.entries(rawOverrides).filter(([, type]) => type === 'school' || type === 'holiday'));
+    const rawRanges = Array.isArray(child.ranges)
+      ? child.ranges.map((entry, index) => [String(index), entry])
+      : child.ranges && typeof child.ranges === 'object' ? Object.entries(child.ranges) : [];
+    const ranges = rawRanges.map(([key, entry]) => {
+      const item = entry && typeof entry === 'object' ? entry : {};
+      return {
+        id: String(item.id || key),
+        startDate: String(item.startDate || ''),
+        endDate: String(item.endDate || ''),
+        type: item.type === 'school' ? 'school' : item.type === 'holiday' ? 'holiday' : null,
+      };
+    }).filter((range) => range.type && /^\d{4}-\d{2}-\d{2}$/.test(range.startDate) && /^\d{4}-\d{2}-\d{2}$/.test(range.endDate) && range.startDate <= range.endDate);
+    return { overrides, ranges };
+  };
+  return {
+    duoduo: normalizeChildRules(source.duoduo),
+    qiuqiu: normalizeChildRules(source.qiuqiu),
+  };
+}
+function migrateLegacyDayTypeOverrides(value) {
+  const legacy = value && typeof value === 'object' ? value : {};
+  const overrides = Object.fromEntries(Object.entries(legacy).filter(([, type]) => type === 'school' || type === 'holiday'));
+  return {
+    duoduo: { overrides: { ...overrides }, ranges: [] },
+    qiuqiu: { overrides: { ...overrides }, ranges: [] },
+  };
+}
+function resolveDayTypeSettings(value, legacyValue) {
+  const source = value && typeof value === 'object' ? value : {};
+  const normalized = normalizeDayTypeSettings(source);
+  const legacy = migrateLegacyDayTypeOverrides(legacyValue);
+  return ['duoduo', 'qiuqiu'].reduce((result, childId) => {
+    const hasNewSettings = Object.prototype.hasOwnProperty.call(source, childId);
+    result[childId] = hasNewSettings ? normalized[childId] : legacy[childId];
+    return result;
+  }, {});
+}
 async function fetchWithTimeout(url, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DB_TIMEOUT_MS);
@@ -470,11 +545,20 @@ const addDays = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); r
 const getMonday = (d) => { const day = d.getDay(); const diff = day === 0 ? -6 : 1 - day; return addDays(d, diff); };
 const weekdayIdx = (d) => (d.getDay() + 6) % 7;
 
-function getDayType(dateStr, overrides = {}) {
-  const safeOverrides = overrides || {};
-  if (safeOverrides[dateStr]) return safeOverrides[dateStr];
+function getDayTypeInfo(dateStr, settings = {}) {
+  const safeSettings = settings && typeof settings === 'object' ? settings : {};
+  const directOverride = safeSettings.overrides?.[dateStr];
+  if (directOverride === 'school' || directOverride === 'holiday') {
+    return { type: directOverride, source: 'date', range: null };
+  }
+  const ranges = Array.isArray(safeSettings.ranges) ? safeSettings.ranges : [];
+  const range = [...ranges].reverse().find((item) => item && item.startDate <= dateStr && dateStr <= item.endDate);
+  if (range) return { type: range.type, source: 'range', range };
   const idx = weekdayIdx(parseDateStr(dateStr));
-  return idx >= 5 ? 'holiday' : 'school';
+  return { type: idx >= 5 ? 'holiday' : 'school', source: 'default', range: null };
+}
+function getDayType(dateStr, settings = {}) {
+  return getDayTypeInfo(dateStr, settings).type;
 }
 function itemsForDayType(type) {
   return type === 'school' ? [...COMMON_ITEMS, ...SCHOOL_ITEMS] : [...COMMON_ITEMS, ...HOLIDAY_ITEMS];
@@ -642,9 +726,10 @@ function ChildSwitch({ activeId, onChange }) {
   );
 }
 
-function DateNav({ dateStr, onPrev, onNext, onToday, dayType, overrideActive, onSetOverride }) {
+function DateNav({ dateStr, onPrev, onNext, onToday, dayType, overrideActive, rangeActive, onSetOverride, onOpenRangeSettings }) {
   const [editing, setEditing] = useState(false);
   const d = parseDateStr(dateStr);
+  const rangeLabel = rangeActive?.range ? `${rangeActive.range.startDate} ～ ${rangeActive.range.endDate}` : '';
   return (
     <div className="date-nav">
       <button className="icon-btn" onClick={onPrev}>‹</button>
@@ -656,15 +741,17 @@ function DateNav({ dateStr, onPrev, onNext, onToday, dayType, overrideActive, on
           </button>
         ) : (
           <div className="daytype-editor">
-            {[['auto', '自動'], ['school', '上學日'], ['holiday', '假日']].map(([val, label]) => (
+            {[['auto', '依規則'], ['school', '上課日'], ['holiday', '假日']].map(([val, label]) => (
               <button
                 key={val}
                 className={`daytype-opt${(val === 'auto' && !overrideActive) || val === (overrideActive || '') ? ' selected' : ''}`}
                 onClick={() => { onSetOverride(val); setEditing(false); }}
               >{label}</button>
             ))}
+            <button className="daytype-range-link" onClick={() => { setEditing(false); onOpenRangeSettings(); }}>設定日期區間</button>
           </div>
         )}
+        {rangeLabel && !overrideActive && <div className="daytype-range-hint">套用區間：{rangeLabel}</div>}
       </div>
       <button className="icon-btn" onClick={onNext}>›</button>
       <button className="today-btn" onClick={onToday}>今天</button>
@@ -672,6 +759,65 @@ function DateNav({ dateStr, onPrev, onNext, onToday, dayType, overrideActive, on
   );
 }
 
+function DayTypeRangeEditor({ childName, selectedDate, settings, onAddRange, onDeleteRange, onClose }) {
+  const [startDate, setStartDate] = useState(selectedDate || toDateStr(new Date()));
+  const [endDate, setEndDate] = useState(selectedDate || toDateStr(new Date()));
+  const [type, setType] = useState('holiday');
+  const [error, setError] = useState('');
+  const ranges = Array.isArray(settings?.ranges) ? settings.ranges : [];
+  const saveRange = () => {
+    if (!startDate || !endDate) { setError('請先選擇開始與結束日期。'); return; }
+    if (startDate > endDate) { setError('結束日期不可早於開始日期。'); return; }
+    onAddRange({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      startDate,
+      endDate,
+      type,
+    });
+    setError('');
+    setStartDate(endDate);
+    setEndDate(endDate);
+  };
+  return (
+    <div className="daytype-range-card">
+      <div className="daytype-range-head">
+        <div>
+          <div className="daytype-range-title">{childName} 的日期區間</div>
+          <div className="daytype-range-subtitle">區間規則只套用在目前的小孩；單日設定優先於區間。</div>
+        </div>
+        <button className="daytype-range-close" type="button" onClick={onClose} aria-label="關閉日期區間設定">✕</button>
+      </div>
+      <div className="daytype-range-fields">
+        <label className="daytype-range-field">開始日期
+          <input className="daytype-range-input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        </label>
+        <label className="daytype-range-field">結束日期
+          <input className="daytype-range-input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        </label>
+      </div>
+      <div className="daytype-range-type">
+        <button type="button" className={`daytype-range-choice holiday${type === 'holiday' ? ' selected' : ''}`} onClick={() => setType('holiday')}>🎈 設為假日</button>
+        <button type="button" className={`daytype-range-choice school${type === 'school' ? ' selected' : ''}`} onClick={() => setType('school')}>🏫 設為上課日</button>
+      </div>
+      <button className="daytype-range-save" type="button" onClick={saveRange}>新增這段日期規則</button>
+      {error && <div className="daytype-range-error">{error}</div>}
+      <div className="daytype-range-list">
+        <div className="daytype-range-list-title">已設定區間</div>
+        {ranges.length === 0 ? (
+          <div className="daytype-range-empty">尚未設定區間，平日／週末會依原本的自動規則判斷。</div>
+        ) : ranges.map((range) => (
+          <div className="daytype-range-item" key={range.id}>
+            <div className="daytype-range-item-info">
+              {range.type === 'school' ? '🏫 上課日' : '🎈 假日'}
+              <small>{range.startDate} ～ {range.endDate}</small>
+            </div>
+            <button className="daytype-range-delete" type="button" onClick={() => onDeleteRange(range.id)}>刪除</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 function WeekNav({ mondayStr, onPrev, onNext, onThisWeek }) {
   const dates = getWeekDateStrs(mondayStr);
   const start = parseDateStr(dates[0]);
@@ -709,13 +855,16 @@ function GradeSheet({ open, itemLabel, dateStr, value, onSelect, onClose }) {
 /* ---------------------------------------------------------
    單日紀錄畫面
 --------------------------------------------------------- */
-function DailyRecordView({ childId, childData, overrides, whoAmI, onScoreChange, onOverride, selectedDate, setSelectedDate }) {
-  const dayType = getDayType(selectedDate, overrides);
+function DailyRecordView({ childId, childData, dayTypeSettings, whoAmI, onScoreChange, onOverride, onAddRange, onDeleteRange, selectedDate, setSelectedDate }) {
+  const [rangeSettingsOpen, setRangeSettingsOpen] = useState(false);
+  const childSettings = dayTypeSettings?.[childId] || { overrides: {}, ranges: [] };
+  const dayTypeInfo = getDayTypeInfo(selectedDate, childSettings);
+  const dayType = dayTypeInfo.type;
   const specialItems = dayType === 'school' ? SCHOOL_ITEMS : HOLIDAY_ITEMS;
   const safeDays = childData?.days || {};
   const day = safeDays[selectedDate] || {};
   const scores = day.scores || {};
-
+  const childMeta = CHILDREN.find((child) => child.id === childId) || CHILDREN[0];
   return (
     <div className="panel">
       <DateNav
@@ -724,10 +873,21 @@ function DailyRecordView({ childId, childData, overrides, whoAmI, onScoreChange,
         onNext={() => setSelectedDate(toDateStr(addDays(parseDateStr(selectedDate), 1)))}
         onToday={() => setSelectedDate(toDateStr(new Date()))}
         dayType={dayType}
-        overrideActive={overrides?.[selectedDate]}
-        onSetOverride={(val) => onOverride(selectedDate, val)}
+        overrideActive={childSettings.overrides?.[selectedDate]}
+        rangeActive={dayTypeInfo.source === 'range' ? dayTypeInfo : null}
+        onSetOverride={(val) => onOverride(childId, selectedDate, val)}
+        onOpenRangeSettings={() => setRangeSettingsOpen(true)}
       />
-
+      {rangeSettingsOpen && (
+        <DayTypeRangeEditor
+          childName={childMeta.name}
+          selectedDate={selectedDate}
+          settings={childSettings}
+          onAddRange={(range) => onAddRange(childId, range)}
+          onDeleteRange={(rangeId) => onDeleteRange(childId, rangeId)}
+          onClose={() => setRangeSettingsOpen(false)}
+        />
+      )}
       <div className="section-title">共同項目</div>
       <div className="item-list">
         {COMMON_ITEMS.map((item) => (
@@ -737,7 +897,6 @@ function DailyRecordView({ childId, childData, overrides, whoAmI, onScoreChange,
           </div>
         ))}
       </div>
-
       <div className="section-title">{dayType === 'school' ? '上課特別項目' : '假日特別項目'}</div>
       <div className="item-list">
         {specialItems.map((item) => (
@@ -755,7 +914,7 @@ function DailyRecordView({ childId, childData, overrides, whoAmI, onScoreChange,
 /* ---------------------------------------------------------
    整週補登畫面
 --------------------------------------------------------- */
-function WeekCatchUpView({ childId, childData, overrides, onScoreChange, weekMonday, setWeekMonday }) {
+function WeekCatchUpView({ childId, childData, dayTypeSettings, onScoreChange, weekMonday, setWeekMonday }) {
   const dateStrs = getWeekDateStrs(weekMonday);
   const [sheet, setSheet] = useState(null);
 
@@ -817,7 +976,7 @@ function WeekCatchUpView({ childId, childData, overrides, onScoreChange, weekMon
               <tr key={item}>
                 <td className="row-label-cell">{item}</td>
                 {dateStrs.map((ds) => {
-                  const dt = getDayType(ds, overrides);
+                  const dt = getDayType(ds, dayTypeSettings?.[childId]);
                   const applicable = itemsForDayType(dt).includes(item);
                   const v = cellValue(item, ds);
                   return (
@@ -1184,7 +1343,7 @@ function TotalView({
 function App() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({ duoduo: emptyChildData(), qiuqiu: emptyChildData() });
-  const [overrides, setOverrides] = useState({});
+  const [dayTypeSettings, setDayTypeSettings] = useState(emptyDayTypeSettings());
   const [whoAmI, setWhoAmI] = useState(() => readWhoAmI());
   const [syncStatus, setSyncStatus] = useState('connecting');
 
@@ -1234,9 +1393,10 @@ function App() {
   const fetchAll = async (isInitial) => {
     const requestVersion = ++fetchVersion.current;
     const mutationAtStart = localMutationVersion.current;
-    const [dd, qq, ov, base, rate] = await Promise.all([
+    const [dd, qq, settings, legacyOverrides, base, rate] = await Promise.all([
       dbGet(STORAGE_KEYS.duoduo, emptyChildData()),
       dbGet(STORAGE_KEYS.qiuqiu, emptyChildData()),
+      dbGet('daytype-settings', null),
       dbGet('daytype-overrides', {}),
       dbGet('settings-base-score', { duoduo: 0, qiuqiu: 0 }),
       dbGet('settings-exchange-rate', 5),
@@ -1245,13 +1405,15 @@ function App() {
       if (isInitial) setLoading(false);
       return;
     }
-    const anyError = [dd, qq, ov, base, rate].some((r) => r && r.__error);
+    const anyError = [dd, qq, settings, legacyOverrides, base, rate].some((r) => r && r.__error);
     const hasPendingData = Object.keys(pendingWrites.current).length > 0;
     setSyncStatus(anyError ? 'error' : hasPendingData ? 'connecting' : 'ok');
     
     const rawDD = applyRemoteOrLocal(STORAGE_KEYS.duoduo, dd, emptyChildData());
     const rawQQ = applyRemoteOrLocal(STORAGE_KEYS.qiuqiu, qq, emptyChildData());
-    const rawOverrides = applyRemoteOrLocal('daytype-overrides', ov, {});
+    const rawSettings = applyRemoteOrLocal('daytype-settings', settings, null);
+    const rawLegacyOverrides = applyRemoteOrLocal('daytype-overrides', legacyOverrides, {});
+    const nextDayTypeSettings = resolveDayTypeSettings(rawSettings, rawLegacyOverrides);
     const rawBase = applyRemoteOrLocal('settings-base-score', base, { duoduo: 0, qiuqiu: 0 });
     const rawRate = applyRemoteOrLocal('settings-exchange-rate', rate, 5);
 
@@ -1267,7 +1429,7 @@ function App() {
         deductions: Array.isArray(rawQQ?.deductions) ? rawQQ.deductions : [],
       },
     });
-    setOverrides(rawOverrides || {});
+    setDayTypeSettings(nextDayTypeSettings);
     const nextBaseScores = rawBase || { duoduo: 0, qiuqiu: 0 };
     setBaseScores(nextBaseScores);
     setBaseScoreInputs({
@@ -1284,14 +1446,16 @@ function App() {
   useEffect(() => {
     const cachedDD = readLocalCache(STORAGE_KEYS.duoduo, emptyChildData());
     const cachedQQ = readLocalCache(STORAGE_KEYS.qiuqiu, emptyChildData());
-    const cachedOverrides = readLocalCache('daytype-overrides', {});
+    const cachedSettings = readLocalCache('daytype-settings', null);
+    const cachedLegacyOverrides = readLocalCache('daytype-overrides', {});
+    const initialDayTypeSettings = resolveDayTypeSettings(cachedSettings, cachedLegacyOverrides);
     const cachedBase = readLocalCache('settings-base-score', { duoduo: 0, qiuqiu: 0 });
     const cachedRate = readLocalCache('settings-exchange-rate', 5);
     setData({
       duoduo: normalizeChildData(cachedDD),
       qiuqiu: normalizeChildData(cachedQQ),
     });
-    setOverrides(cachedOverrides || {});
+    setDayTypeSettings(initialDayTypeSettings);
     const nextCachedBase = cachedBase || { duoduo: 0, qiuqiu: 0 };
     setBaseScores(nextCachedBase);
     setBaseScoreInputs({
@@ -1362,8 +1526,8 @@ function App() {
   retryPendingWritesRef.current = retryPendingWrites;
   const pathPart = (value) => encodeURIComponent(String(value));
   const childPath = (childId) => STORAGE_KEYS[childId];
-  const persistOverrides = (next, dateStr, value) => persistPatch('daytype-overrides', next, {
-    [`daytype-overrides/${pathPart(dateStr)}`]: value === 'auto' ? null : value,
+  const persistDayTypeSettings = (next, childId, childSettings) => persistPatch('daytype-settings', next, {
+    [`daytype-settings/${pathPart(childId)}`]: childSettings,
   });
   const persistBaseScores = (next, childId, value) => persistPatch('settings-base-score', next, {
     [`settings-base-score/${pathPart(childId)}`]: value,
@@ -1444,12 +1608,35 @@ function App() {
     });
   };
 
-  const handleOverride = (dateStr, val) => {
+  const handleOverride = (childId, dateStr, val) => {
     markLocalMutation();
-    setOverrides((prev) => {
-      const next = { ...(prev || {}) };
-      if (val === 'auto') delete next[dateStr]; else next[dateStr] = val;
-      persistOverrides(next, dateStr, val);
+    setDayTypeSettings((prev) => {
+      const currentChild = prev?.[childId] || { overrides: {}, ranges: [] };
+      const nextOverrides = { ...(currentChild.overrides || {}) };
+      if (val === 'auto') delete nextOverrides[dateStr]; else nextOverrides[dateStr] = val;
+      const nextChild = { ...currentChild, overrides: nextOverrides };
+      const next = { ...prev, [childId]: nextChild };
+      persistDayTypeSettings(next, childId, nextChild);
+      return next;
+    });
+  };
+  const handleAddDayTypeRange = (childId, range) => {
+    markLocalMutation();
+    setDayTypeSettings((prev) => {
+      const currentChild = prev?.[childId] || { overrides: {}, ranges: [] };
+      const nextChild = { ...currentChild, ranges: [...(currentChild.ranges || []), range] };
+      const next = { ...prev, [childId]: nextChild };
+      persistDayTypeSettings(next, childId, nextChild);
+      return next;
+    });
+  };
+  const handleDeleteDayTypeRange = (childId, rangeId) => {
+    markLocalMutation();
+    setDayTypeSettings((prev) => {
+      const currentChild = prev?.[childId] || { overrides: {}, ranges: [] };
+      const nextChild = { ...currentChild, ranges: (currentChild.ranges || []).filter((range) => range.id !== rangeId) };
+      const next = { ...prev, [childId]: nextChild };
+      persistDayTypeSettings(next, childId, nextChild);
       return next;
     });
   };
@@ -1524,10 +1711,12 @@ function App() {
                   <DailyRecordView
                     childId={activeChild}
                     childData={data[activeChild]}
-                    overrides={overrides}
+                    dayTypeSettings={dayTypeSettings}
                     whoAmI={whoAmI}
                     onScoreChange={handleScoreChange}
                     onOverride={handleOverride}
+                    onAddRange={handleAddDayTypeRange}
+                    onDeleteRange={handleDeleteDayTypeRange}
                     selectedDate={selectedDate}
                     setSelectedDate={setSelectedDate}
                   />
@@ -1535,7 +1724,7 @@ function App() {
                   <WeekCatchUpView
                     childId={activeChild}
                     childData={data[activeChild]}
-                    overrides={overrides}
+                    dayTypeSettings={dayTypeSettings}
                     onScoreChange={handleScoreChange}
                     weekMonday={weekMonday}
                     setWeekMonday={setWeekMonday}
