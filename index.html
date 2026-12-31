@@ -300,6 +300,22 @@
   .loading-screen { display: flex; align-items: center; justify-content: center; height: 100%; font-family: 'Fredoka', sans-serif; color: #64748B; font-size: 18px; font-weight: 700; }
   .main-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
+  /* 登入畫面 */
+  .login-screen { flex: 1; overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); }
+  .login-card { width: 100%; max-width: 360px; background: rgba(255, 255, 255, 0.95); border: 3px solid #FDE68A; border-radius: 28px; padding: 28px 24px 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.10); display: flex; flex-direction: column; }
+  .login-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin: 0 auto 12px; }
+  .login-title { font-size: 22px; font-weight: 700; text-align: center; color: #1E293B; }
+  .login-subtitle { font-size: 13px; font-weight: 600; text-align: center; color: #64748B; margin: 6px 0 18px; }
+  .login-config-warning { background: #FEF3C7; border: 2px solid #FCD34D; border-radius: 14px; color: #92400E; font-size: 12.5px; font-weight: 700; line-height: 1.55; padding: 10px 12px; margin-bottom: 14px; }
+  .login-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 12px; }
+  .login-field .input { width: 100%; }
+  .login-error { margin: 2px 0 12px; line-height: 1.5; }
+  .login-btn { width: 100%; margin-top: 2px; }
+  .login-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+  .login-note { font-size: 11.5px; font-weight: 600; color: #94A3B8; text-align: center; margin-top: 14px; line-height: 1.55; }
+  .logout-btn { border: 2.5px solid #2D3142; background: #fff; border-radius: 100px; padding: 6px 12px; font-size: 13px; font-weight: 700; font-family: 'Fredoka', sans-serif; color: #64748B; cursor: pointer; box-shadow: 0 3px 0 #2D3142; transition: transform .1s ease; }
+  .logout-btn:active { transform: translateY(3px); box-shadow: none; }
+
   @media (max-width: 520px) {
     /* 手機版：品牌列與操作列分開，避免標題被同步狀態／切換器遮住 */
     .header { padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
@@ -341,6 +357,167 @@ const { useState, useEffect, useMemo, useRef } = React;
    雲端資料庫 (Firebase Realtime Database)
 --------------------------------------------------------- */
 const FIREBASE_URL = 'https://modoballscore-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+/* ---------------------------------------------------------
+   登入 (Firebase Auth REST)
+   FIREBASE_API_KEY 必填：到 Firebase 主控台「專案設定 → 一般 →
+   您的應用程式」查看 Web 應用程式的 apiKey 後填入下方引號內
+   （若專案還沒有 Web 應用程式，先新增一個再複製 apiKey）。
+   apiKey 是公開的專案識別碼、不是密碼；真正的存取控制靠
+   Realtime Database 規則（見 repo 根目錄 firebase.rules.json）。
+--------------------------------------------------------- */
+const FIREBASE_API_KEY = 'AIzaSyBQuP10gqxSdNC_4iaW99Fd6-Em5l0tpso';
+
+// 只有這兩個帳號能使用記分本，UID 對應記錄者身分；
+// 資料庫規則也只允許這兩個 UID 讀寫，兩邊要保持一致。
+const AUTH_ALLOWED_USERS = {
+  'w13ldj5fwkP4Y97V0bgPfoT4Xfo1': '爸爸',
+  'ULLk1oNBrQUQuwM5QBMQID0t4593': '媽媽',
+};
+const LOCAL_AUTH_KEY = 'modoballscore-auth-v1';
+// ID token 有效期 1 小時；到期前 60 秒就先換新，避免請求送出時剛好過期。
+const ID_TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
+let currentIdToken = null; // 只放記憶體，不寫入 localStorage
+let currentIdTokenExpiresAt = 0;
+let refreshIdTokenPromise = null;
+let authInvalidListener = null;
+
+function readStoredAuth() {
+  try {
+    const stored = safeJsonParse(localStorage.getItem(LOCAL_AUTH_KEY), null);
+    if (!stored || !stored.refreshToken || !AUTH_ALLOWED_USERS[stored.uid]) return null;
+    return { refreshToken: String(stored.refreshToken), uid: stored.uid, email: stored.email || '' };
+  } catch (e) { return null; }
+}
+function writeStoredAuth(auth) {
+  try { localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(auth)); }
+  catch (e) { console.error('auth local setting error', e); }
+}
+function clearStoredAuth() {
+  currentIdToken = null;
+  currentIdTokenExpiresAt = 0;
+  try { localStorage.removeItem(LOCAL_AUTH_KEY); }
+  catch (e) { console.error('auth local clear error', e); }
+}
+function setCurrentIdToken(token, expiresInSeconds) {
+  currentIdToken = token || null;
+  const seconds = Number(expiresInSeconds);
+  currentIdTokenExpiresAt = currentIdToken && Number.isFinite(seconds) && seconds > 0
+    ? Date.now() + seconds * 1000
+    : 0;
+}
+function onAuthInvalid(listener) { authInvalidListener = listener; }
+function notifyAuthInvalid() { if (authInvalidListener) authInvalidListener(); }
+function makeAuthError(code, message, definitive = false) {
+  const err = new Error(message);
+  err.code = code;
+  // definitive = 登入狀態確定失效（refresh token 被撤銷等），要回登入畫面；
+  // 網路錯誤不是 definitive，保留登入狀態、之後自動重試。
+  err.definitive = definitive;
+  return err;
+}
+const AUTH_ERROR_MESSAGES = {
+  MISSING_API_KEY: '尚未設定 Firebase API Key，請先完成設定後再登入。',
+  API_KEY_INVALID: 'Firebase API Key 設定不正確，請檢查 index.html 的 FIREBASE_API_KEY。',
+  'API key not valid.': 'Firebase API Key 設定不正確，請檢查 index.html 的 FIREBASE_API_KEY。',
+  INVALID_EMAIL: '電子郵件格式不正確，請重新確認。',
+  EMAIL_NOT_FOUND: '帳號或密碼不正確，請重新確認。',
+  INVALID_PASSWORD: '帳號或密碼不正確，請重新確認。',
+  INVALID_LOGIN_CREDENTIALS: '帳號或密碼不正確，請重新確認。',
+  USER_DISABLED: '這個帳號已被停用，請聯絡管理者。',
+  TOO_MANY_ATTEMPTS_TRY_LATER: '登入失敗次數太多，請稍後再試。',
+  UID_NOT_ALLOWED: '這個帳號沒有使用記分本的權限，請改用爸爸或媽媽的帳號登入。',
+  NOT_SIGNED_IN: '尚未登入。',
+  NETWORK_ERROR: '無法連線到登入服務，請確認網路後再試一次。',
+};
+async function readAuthError(res, fallbackCode) {
+  let rawCode = fallbackCode;
+  try {
+    const body = await res.json();
+    rawCode = (body && body.error && body.error.message) || (body && body.error_description) || rawCode;
+  } catch (e) { /* 回應不是 JSON 時用預設代碼 */ }
+  const code = String(rawCode).split(/[\s:]/)[0];
+  return { code, message: AUTH_ERROR_MESSAGES[rawCode] || AUTH_ERROR_MESSAGES[code] || '登入失敗，請再試一次。' };
+}
+async function signInWithPassword(email, password) {
+  if (!FIREBASE_API_KEY) throw makeAuthError('MISSING_API_KEY', AUTH_ERROR_MESSAGES.MISSING_API_KEY);
+  let res;
+  try {
+    res = await fetchWithTimeout(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, returnSecureToken: true }),
+      },
+    );
+  } catch (e) {
+    throw makeAuthError('NETWORK_ERROR', AUTH_ERROR_MESSAGES.NETWORK_ERROR);
+  }
+  if (!res.ok) {
+    const { code, message } = await readAuthError(res, 'SIGN_IN_FAILED');
+    throw makeAuthError(code, message);
+  }
+  const body = await res.json();
+  if (!AUTH_ALLOWED_USERS[body.localId]) {
+    throw makeAuthError('UID_NOT_ALLOWED', AUTH_ERROR_MESSAGES.UID_NOT_ALLOWED, true);
+  }
+  setCurrentIdToken(body.idToken, body.expiresIn);
+  const auth = { refreshToken: body.refreshToken, uid: body.localId, email: body.email || email };
+  writeStoredAuth(auth);
+  return auth;
+}
+async function refreshIdToken() {
+  if (refreshIdTokenPromise) return refreshIdTokenPromise;
+  const stored = readStoredAuth();
+  if (!stored) throw makeAuthError('NOT_SIGNED_IN', AUTH_ERROR_MESSAGES.NOT_SIGNED_IN, true);
+  if (!FIREBASE_API_KEY) throw makeAuthError('MISSING_API_KEY', AUTH_ERROR_MESSAGES.MISSING_API_KEY);
+  refreshIdTokenPromise = (async () => {
+    let res;
+    try {
+      res = await fetchWithTimeout(
+        `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: stored.refreshToken }).toString(),
+        },
+      );
+    } catch (e) {
+      throw makeAuthError('NETWORK_ERROR', AUTH_ERROR_MESSAGES.NETWORK_ERROR);
+    }
+    if (!res.ok) {
+      const { code, message } = await readAuthError(res, 'REFRESH_FAILED');
+      const definitive = ['INVALID_REFRESH_TOKEN', 'TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED', 'INVALID_GRANT', 'MISSING_REFRESH_TOKEN'].includes(code);
+      if (definitive) { clearStoredAuth(); notifyAuthInvalid(); }
+      throw makeAuthError(code, message, definitive);
+    }
+    const body = await res.json();
+    if (!AUTH_ALLOWED_USERS[body.user_id]) {
+      clearStoredAuth();
+      notifyAuthInvalid();
+      throw makeAuthError('UID_NOT_ALLOWED', AUTH_ERROR_MESSAGES.UID_NOT_ALLOWED, true);
+    }
+    setCurrentIdToken(body.id_token, body.expires_in);
+    // refresh token 可能會輪替，每次都存最新的一組。
+    writeStoredAuth({ refreshToken: body.refresh_token || stored.refreshToken, uid: body.user_id, email: stored.email });
+    return currentIdToken;
+  })();
+  try {
+    return await refreshIdTokenPromise;
+  } finally {
+    refreshIdTokenPromise = null;
+  }
+}
+async function getValidIdToken(forceRefresh = false) {
+  if (!forceRefresh && currentIdToken && Date.now() < currentIdTokenExpiresAt - ID_TOKEN_REFRESH_BUFFER_MS) {
+    return currentIdToken;
+  }
+  return refreshIdToken();
+}
+function signOut() {
+  clearStoredAuth();
+}
 
 const DB_TIMEOUT_MS = 10000;
 const LOCAL_CACHE_PREFIX = 'modoballscore-cache-v2:';
@@ -469,9 +646,23 @@ async function fetchWithTimeout(url, options = {}) {
     clearTimeout(timer);
   }
 }
+// 所有資料庫請求都帶登入的 ID token；未登入（拿不到 token）時直接失敗，
+// 不送出未授權的請求。401 代表 token 已過期或被撤銷，強制換新後重試一次。
+async function dbRequest(path, options = {}, retryAfterRefresh = true) {
+  const idToken = await getValidIdToken();
+  const res = await fetchWithTimeout(`${FIREBASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, options);
+  if (res.status === 401 && retryAfterRefresh) {
+    if (currentIdToken === idToken) {
+      currentIdTokenExpiresAt = 0;
+      await getValidIdToken(true);
+    }
+    return dbRequest(path, options, false);
+  }
+  return res;
+}
 async function dbGet(key, fallback) {
   try {
-    const res = await fetchWithTimeout(`${FIREBASE_URL}/${key}.json`);
+    const res = await dbRequest(key);
     if (!res.ok) throw new Error('fetch failed');
     const val = await res.json();
     return val === null || val === undefined ? fallback : val;
@@ -482,7 +673,7 @@ async function dbGet(key, fallback) {
 }
 async function dbSet(key, value) {
   try {
-    const res = await fetchWithTimeout(`${FIREBASE_URL}/${key}.json`, {
+    const res = await dbRequest(key, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(value),
@@ -496,7 +687,7 @@ async function dbSet(key, value) {
 }
 async function dbPatch(updates) {
   try {
-    const res = await fetchWithTimeout(`${FIREBASE_URL}/.json`, {
+    const res = await dbRequest('', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
@@ -1338,6 +1529,78 @@ function TotalView({
 }
 
 /* ---------------------------------------------------------
+   登入畫面
+--------------------------------------------------------- */
+function LoginView({ onSignedIn }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const apiKeyMissing = !FIREBASE_API_KEY;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) { setError('請輸入電子郵件與密碼。'); return; }
+    setSubmitting(true);
+    setError('');
+    try {
+      const auth = await signInWithPassword(trimmedEmail, password);
+      setPassword('');
+      onSignedIn(auth);
+    } catch (err) {
+      setError((err && err.message) || '登入失敗，請再試一次。');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="login-screen">
+      <form className="login-card" onSubmit={submit}>
+        <img className="login-logo" src="./modoball-score-icon.svg" alt="" width="64" height="64" aria-hidden="true" />
+        <div className="login-title">多多 ＆ 球球記分本</div>
+        <div className="login-subtitle">請用爸爸或媽媽的帳號登入</div>
+        {apiKeyMissing && (
+          <div className="login-config-warning">尚未設定 Firebase API Key，暫時無法登入。請先在 index.html 填入 FIREBASE_API_KEY。</div>
+        )}
+        <label className="login-field">電子郵件
+          <input
+            className="input"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={submitting}
+          />
+        </label>
+        <label className="login-field">密碼
+          <input
+            className="input"
+            type="password"
+            autoComplete="current-password"
+            placeholder="請輸入密碼"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={submitting}
+          />
+        </label>
+        {error && <div className="form-error login-error">{error}</div>}
+        <button className="add-btn login-btn" type="submit" disabled={submitting || apiKeyMissing}>
+          {submitting ? '登入中…' : '登入'}
+        </button>
+        <div className="login-note">登入後會保持登入狀態；換人使用時，請先登出再用自己的帳號登入。</div>
+      </form>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
    主程式
 --------------------------------------------------------- */
 function App() {
@@ -1356,6 +1619,33 @@ function App() {
   const [baseScoreInputs, setBaseScoreInputs] = useState({ duoduo: '0', qiuqiu: '0' });
   const [exchangeRate, setExchangeRate] = useState(5);
   const [exchangeRateInput, setExchangeRateInput] = useState('5');
+  const [authStatus, setAuthStatus] = useState('checking'); // checking | signed-out | signed-in
+  const [authUser, setAuthUser] = useState(null);
+  const applySignedInUser = (auth) => {
+    setAuthUser(auth);
+    const who = AUTH_ALLOWED_USERS[auth.uid];
+    if (who) { writeWhoAmI(who); setWhoAmI(who); }
+  };
+  useEffect(() => {
+    onAuthInvalid(() => {
+      setAuthUser(null);
+      setAuthStatus('signed-out');
+      setLoading(false);
+    });
+    const stored = readStoredAuth();
+    if (!stored) {
+      setAuthStatus('signed-out');
+      setLoading(false);
+      return () => onAuthInvalid(null);
+    }
+    // 有保存的登入狀態就先進入主畫面（離線時仍可看本機快取、寫入先進
+    // pending 佇列），ID token 在背景換新；若 refresh token 已失效，
+    // refreshIdToken 會透過 onAuthInvalid 把畫面切回登入畫面。
+    applySignedInUser(stored);
+    setAuthStatus('signed-in');
+    refreshIdToken().catch(() => { /* 資料庫請求會再重試換 token */ });
+    return () => onAuthInvalid(null);
+  }, []);
   const writeQueues = useRef({});
   const fetchAllRef = useRef(null);
   const retryPendingWritesRef = useRef(null);
@@ -1444,6 +1734,8 @@ function App() {
   };
 
   useEffect(() => {
+    // 未登入不讀快取、不打資料庫；登入後才載入並開始同步。
+    if (authStatus !== 'signed-in') return undefined;
     const cachedDD = readLocalCache(STORAGE_KEYS.duoduo, emptyChildData());
     const cachedQQ = readLocalCache(STORAGE_KEYS.qiuqiu, emptyChildData());
     const cachedSettings = readLocalCache('daytype-settings', null);
@@ -1480,7 +1772,7 @@ function App() {
       window.removeEventListener('focus', onVisible);
       window.removeEventListener('online', onOnline);
     };
-  }, []);
+  }, [authStatus]);
 
   const finishPending = (key, pendingAtStart, ok) => {
     if (ok && pendingWrites.current[key] === pendingAtStart) {
@@ -1669,11 +1961,33 @@ function App() {
 
   const handleWhoAmI = (v) => { writeWhoAmI(v); setWhoAmI(v); };
 
+  const handleSignedIn = (auth) => {
+    applySignedInUser(auth);
+    setLoading(true);
+    setSyncStatus('connecting');
+    setAuthStatus('signed-in');
+  };
+  const handleSignOut = () => {
+    signOut();
+    fetchVersion.current += 1; // 讓登出前送出的讀取結果失效
+    setAuthUser(null);
+    setAuthStatus('signed-out');
+    setLoading(false);
+    setSyncStatus('connecting');
+    // 清掉畫面上的資料；本機快取與 pending 佇列保留，下次登入後繼續同步。
+    setData({ duoduo: emptyChildData(), qiuqiu: emptyChildData() });
+    setDayTypeSettings(emptyDayTypeSettings());
+  };
+
   const activeChildMeta = CHILDREN.find((c) => c.id === activeChild) || CHILDREN[0];
 
   return (
     <div className="app-root">
-      {loading ? (
+      {authStatus === 'checking' ? (
+        <div className="loading-screen">✨ 繽紛記分本載入中...</div>
+      ) : authStatus === 'signed-out' ? (
+        <LoginView onSignedIn={handleSignedIn} />
+      ) : loading ? (
         <div className="loading-screen">✨ 繽紛記分本載入中...</div>
       ) : (
         <>
@@ -1689,6 +2003,11 @@ function App() {
                   <button key={w} className={whoAmI === w ? 'active' : ''} onClick={() => handleWhoAmI(w)}>{w}</button>
                 ))}
               </div>
+              <button
+                className="logout-btn"
+                onClick={handleSignOut}
+                title={authUser && authUser.email ? `目前登入：${authUser.email}` : '登出'}
+              >登出</button>
             </div>
           </div>
           {syncStatus === 'error' && (

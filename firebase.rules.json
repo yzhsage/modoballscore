@@ -1,0 +1,6 @@
+{
+    "rules": {
+        ".read": "auth != null && (auth.uid === 'w13ldj5fwkP4Y97V0bgPfoT4Xfo1' || auth.uid === 'ULLk1oNBrQUQuwM5QBMQID0t4593')",
+        ".write": "auth != null && (auth.uid === 'w13ldj5fwkP4Y97V0bgPfoT4Xfo1' || auth.uid === 'ULLk1oNBrQUQuwM5QBMQID0t4593')"
+    }
+}
