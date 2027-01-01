@@ -1045,12 +1045,12 @@ function DateNav({
     className: "date-nav-label"
   }, d.getMonth() + 1, "\u6708", d.getDate(), "\u65E5 ", /*#__PURE__*/React.createElement("span", {
     className: "weekday"
-  }, "\u9031", WEEKDAY_LABELS[weekdayIdx(d)])), !editing ? /*#__PURE__*/React.createElement("button", {
+  }, "\u79AE\u62DC", WEEKDAY_LABELS[weekdayIdx(d)])), !editing ? /*#__PURE__*/React.createElement("button", {
     className: `daytype-badge ${dayType}`,
     onClick: () => setEditing(true)
-  }, dayType === 'school' ? '🏫 上學日' : '🎈 假日', " \u270E") : /*#__PURE__*/React.createElement("div", {
+  }, dayType === 'school' ? '🏫 讀冊日' : '🎈 放假日', " \u270E") : /*#__PURE__*/React.createElement("div", {
     className: "daytype-editor"
-  }, [['auto', '依規則'], ['school', '上課日'], ['holiday', '假日']].map(([val, label]) => /*#__PURE__*/React.createElement("button", {
+  }, [['auto', '照規則'], ['school', '讀冊日'], ['holiday', '放假日']].map(([val, label]) => /*#__PURE__*/React.createElement("button", {
     key: val,
     className: `daytype-opt${val === 'auto' && !overrideActive || val === (overrideActive || '') ? ' selected' : ''}`,
     onClick: () => {
@@ -1063,15 +1063,15 @@ function DateNav({
       setEditing(false);
       onOpenRangeSettings();
     }
-  }, "\u8A2D\u5B9A\u65E5\u671F\u5340\u9593")), rangeLabel && !overrideActive && /*#__PURE__*/React.createElement("div", {
+  }, "\u8A2D\u5B9A\u65E5\u671F\u6BB5")), rangeLabel && !overrideActive && /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-hint"
-  }, "\u5957\u7528\u5340\u9593\uFF1A", rangeLabel)), /*#__PURE__*/React.createElement("button", {
+  }, "\u7528\u9019\u6BB5\uFF1A", rangeLabel)), /*#__PURE__*/React.createElement("button", {
     className: "icon-btn allow",
     onClick: onNext
   }, "\u203A"), /*#__PURE__*/React.createElement("button", {
     className: "today-btn allow",
     onClick: onToday
-  }, "\u4ECA\u5929"));
+  }, "\u4ECA\u4ED4\u65E5"));
 }
 function DayTypeRangeEditor({
   childName,
@@ -1088,11 +1088,11 @@ function DayTypeRangeEditor({
   const ranges = Array.isArray(settings?.ranges) ? settings.ranges : [];
   const saveRange = () => {
     if (!startDate || !endDate) {
-      setError('請先選擇開始與結束日期。');
+      setError('請先揀開始佮結束的日子。');
       return;
     }
     if (startDate > endDate) {
-      setError('結束日期不可早於開始日期。');
+      setError('結束的日子袂當比開始的較早。');
       return;
     }
     onAddRange({
@@ -1111,25 +1111,25 @@ function DayTypeRangeEditor({
     className: "daytype-range-head"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-title"
-  }, childName, " \u7684\u65E5\u671F\u5340\u9593"), /*#__PURE__*/React.createElement("div", {
+  }, childName, " \u7684\u65E5\u671F\u6BB5"), /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-subtitle"
-  }, "\u5340\u9593\u898F\u5247\u53EA\u5957\u7528\u5728\u76EE\u524D\u7684\u5C0F\u5B69\uFF1B\u55AE\u65E5\u8A2D\u5B9A\u512A\u5148\u65BC\u5340\u9593\u3002")), /*#__PURE__*/React.createElement("button", {
+  }, "\u9019\u6BB5\u898F\u5247\u5E72\u7126\u7528\u4F47\u9019\u99AC\u7684\u56E1\u4ED4\uFF1B\u4E00\u5DE5\u7684\u8A2D\u5B9A\u6BD4\u9019\u6BB5\u8F03\u512A\u5148\u3002")), /*#__PURE__*/React.createElement("button", {
     className: "daytype-range-close",
     type: "button",
     onClick: onClose,
-    "aria-label": "\u95DC\u9589\u65E5\u671F\u5340\u9593\u8A2D\u5B9A"
+    "aria-label": "\u95DC\u8D77\u4F86\u65E5\u671F\u6BB5\u8A2D\u5B9A"
   }, "\u2715")), /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-fields"
   }, /*#__PURE__*/React.createElement("label", {
     className: "daytype-range-field"
-  }, "\u958B\u59CB\u65E5\u671F", /*#__PURE__*/React.createElement("input", {
+  }, "\u958B\u59CB\u65E5", /*#__PURE__*/React.createElement("input", {
     className: "daytype-range-input",
     type: "date",
     value: startDate,
     onChange: e => setStartDate(e.target.value)
   })), /*#__PURE__*/React.createElement("label", {
     className: "daytype-range-field"
-  }, "\u7D50\u675F\u65E5\u671F", /*#__PURE__*/React.createElement("input", {
+  }, "\u7D50\u675F\u65E5", /*#__PURE__*/React.createElement("input", {
     className: "daytype-range-input",
     type: "date",
     value: endDate,
@@ -1140,32 +1140,32 @@ function DayTypeRangeEditor({
     type: "button",
     className: `daytype-range-choice holiday${type === 'holiday' ? ' selected' : ''}`,
     onClick: () => setType('holiday')
-  }, "\uD83C\uDF88 \u8A2D\u70BA\u5047\u65E5"), /*#__PURE__*/React.createElement("button", {
+  }, "\uD83C\uDF88 \u8A2D\u505A\u653E\u5047\u65E5"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: `daytype-range-choice school${type === 'school' ? ' selected' : ''}`,
     onClick: () => setType('school')
-  }, "\uD83C\uDFEB \u8A2D\u70BA\u4E0A\u8AB2\u65E5")), /*#__PURE__*/React.createElement("button", {
+  }, "\uD83C\uDFEB \u8A2D\u505A\u8B80\u518A\u65E5")), /*#__PURE__*/React.createElement("button", {
     className: "daytype-range-save",
     type: "button",
     onClick: saveRange
-  }, "\u65B0\u589E\u9019\u6BB5\u65E5\u671F\u898F\u5247"), error && /*#__PURE__*/React.createElement("div", {
+  }, "\u52A0\u65B0\u9019\u6BB5\u65E5\u671F\u898F\u5247"), error && /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-error"
   }, error), /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-list"
   }, /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-list-title"
-  }, "\u5DF2\u8A2D\u5B9A\u5340\u9593"), ranges.length === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, "\u5DF2\u7D93\u8A2D\u7684\u6BB5"), ranges.length === 0 ? /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-empty"
-  }, "\u5C1A\u672A\u8A2D\u5B9A\u5340\u9593\uFF0C\u5E73\u65E5\uFF0F\u9031\u672B\u6703\u4F9D\u539F\u672C\u7684\u81EA\u52D5\u898F\u5247\u5224\u65B7\u3002") : ranges.map(range => /*#__PURE__*/React.createElement("div", {
+  }, "\u7336\u672A\u8A2D\u6BB5\uFF0C\u5E73\u5E38\u65E5\uFF0F\u79AE\u62DC\u5C3E\u6703\u7167\u539F\u672C\u7684\u898F\u5247\u5224\u65B7\u3002") : ranges.map(range => /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-item",
     key: range.id
   }, /*#__PURE__*/React.createElement("div", {
     className: "daytype-range-item-info"
-  }, range.type === 'school' ? '🏫 上課日' : '🎈 假日', /*#__PURE__*/React.createElement("small", null, range.startDate, " \uFF5E ", range.endDate)), /*#__PURE__*/React.createElement("button", {
+  }, range.type === 'school' ? '🏫 讀冊日' : '🎈 放假日', /*#__PURE__*/React.createElement("small", null, range.startDate, " \uFF5E ", range.endDate)), /*#__PURE__*/React.createElement("button", {
     className: "daytype-range-delete",
     type: "button",
     onClick: () => onDeleteRange(range.id)
-  }, "\u522A\u9664")))));
+  }, "\u5223\u6389")))));
 }
 function WeekNav({
   mondayStr,
@@ -1191,7 +1191,7 @@ function WeekNav({
   }, "\u203A"), /*#__PURE__*/React.createElement("button", {
     className: "today-btn allow",
     onClick: onThisWeek
-  }, "\u672C\u9031"));
+  }, "\u9019\u79AE\u62DC"));
 }
 function GradeSheet({
   open,
@@ -1276,7 +1276,7 @@ function DailyRecordView({
     onClose: () => setRangeSettingsOpen(false)
   }), /*#__PURE__*/React.createElement("div", {
     className: "section-title"
-  }, "\u5171\u540C\u9805\u76EE"), /*#__PURE__*/React.createElement("div", {
+  }, "\u9010\u5DE5\u9805\u76EE"), /*#__PURE__*/React.createElement("div", {
     className: "item-list"
   }, commonItems.map(item => /*#__PURE__*/React.createElement("div", {
     className: "item-row",
@@ -1288,7 +1288,7 @@ function DailyRecordView({
     onChange: g => onScoreChange(childId, selectedDate, item.id, g)
   })))), /*#__PURE__*/React.createElement("div", {
     className: "section-title"
-  }, dayType === 'school' ? '上課特別項目' : '假日特別項目'), /*#__PURE__*/React.createElement("div", {
+  }, dayType === 'school' ? '讀冊日特別項目' : '放假日特別項目'), /*#__PURE__*/React.createElement("div", {
     className: "item-list"
   }, specialItems.map(item => /*#__PURE__*/React.createElement("div", {
     className: "item-row",
@@ -1336,7 +1336,7 @@ function WeekCatchUpView({
     onThisWeek: () => setWeekMonday(toDateStr(getMonday(new Date())))
   }), /*#__PURE__*/React.createElement("div", {
     className: "section-title"
-  }, "\u5171\u540C\u9805\u76EE"), /*#__PURE__*/React.createElement("div", {
+  }, "\u9010\u5DE5\u9805\u76EE"), /*#__PURE__*/React.createElement("div", {
     className: "week-table-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "week-table"
@@ -1346,7 +1346,7 @@ function WeekCatchUpView({
     const d = parseDateStr(ds);
     return /*#__PURE__*/React.createElement("th", {
       key: ds
-    }, "\u9031", WEEKDAY_LABELS[weekdayIdx(d)], /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    }, "\u79AE\u62DC", WEEKDAY_LABELS[weekdayIdx(d)], /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
       className: "th-date"
     }, d.getMonth() + 1, "/", d.getDate()));
   }))), /*#__PURE__*/React.createElement("tbody", null, commonItems.map(item => /*#__PURE__*/React.createElement("tr", {
@@ -1367,7 +1367,7 @@ function WeekCatchUpView({
     }, v || '－'));
   })))))), /*#__PURE__*/React.createElement("div", {
     className: "section-title"
-  }, "\u7576\u65E5\u7279\u5225\u9805\u76EE"), /*#__PURE__*/React.createElement("div", {
+  }, "\u9019\u5DE5\u7279\u5225\u9805\u76EE"), /*#__PURE__*/React.createElement("div", {
     className: "week-table-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "week-table"
@@ -1377,7 +1377,7 @@ function WeekCatchUpView({
     const d = parseDateStr(ds);
     return /*#__PURE__*/React.createElement("th", {
       key: ds
-    }, "\u9031", WEEKDAY_LABELS[weekdayIdx(d)], /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    }, "\u79AE\u62DC", WEEKDAY_LABELS[weekdayIdx(d)], /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
       className: "th-date"
     }, d.getMonth() + 1, "/", d.getDate()));
   }))), /*#__PURE__*/React.createElement("tbody", null, specialItems.map(item => /*#__PURE__*/React.createElement("tr", {
@@ -2245,6 +2245,9 @@ function App() {
   const [pendingInfo, setPendingInfo] = useState([]); // [{key, queuedAt, error}]
 
   const [activeTab, setActiveTab] = useState('daily');
+  useEffect(() => {
+    if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
+  }, [activeTab]);
   const [dailyMode, setDailyMode] = useState('single');
   const [activeChild, setActiveChild] = useState('duoduo');
   const [selectedDate, setSelectedDate] = useState(toDateStr(new Date()));
@@ -2291,6 +2294,7 @@ function App() {
   }, []);
   const writeQueues = useRef({});
   const fetchAllRef = useRef(null);
+  const mainScrollRef = useRef(null);
   const retryPendingWritesRef = useRef(null);
   const pendingWrites = useRef(readPendingWrites());
   const pendingErrors = useRef({});
@@ -3048,7 +3052,8 @@ function App() {
     className: "danger",
     onClick: () => discardPending(p.key)
   }, "\u64F2\u6389\u9019\u7B46")))), /*#__PURE__*/React.createElement("div", {
-    className: "main-scroll"
+    className: "main-scroll",
+    ref: mainScrollRef
   }, activeTab === 'daily' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ChildSwitch, {
     activeId: activeChild,
     onChange: setActiveChild
@@ -3057,10 +3062,10 @@ function App() {
   }, /*#__PURE__*/React.createElement("button", {
     className: `mode-btn allow${dailyMode === 'single' ? ' active' : ''}`,
     onClick: () => setDailyMode('single')
-  }, "\u55AE\u65E5\u7D00\u9304"), /*#__PURE__*/React.createElement("button", {
+  }, "\u4E00\u5DE5\u7D00\u9304"), /*#__PURE__*/React.createElement("button", {
     className: `mode-btn allow${dailyMode === 'week' ? ' active' : ''}`,
     onClick: () => setDailyMode('week')
-  }, "\u6574\u9031\u88DC\u767B")), /*#__PURE__*/React.createElement("div", {
+  }, "\u898F\u79AE\u62DC\u88DC\u767B")), /*#__PURE__*/React.createElement("div", {
     className: `child-theme ${activeChild}`,
     style: {
       '--accent': activeChildMeta.color,
@@ -3186,7 +3191,7 @@ function App() {
     className: "nav-glyph"
   }, "\uD83D\uDCCA"), /*#__PURE__*/React.createElement("span", {
     className: "label"
-  }, "\u9031\u7D71\u6574")), /*#__PURE__*/React.createElement("button", {
+  }, "\u79AE\u62DC\u7D71\u6574")), /*#__PURE__*/React.createElement("button", {
     className: `nav-btn${activeTab === 'bonus' ? ' active' : ''}`,
     onClick: () => setActiveTab('bonus')
   }, /*#__PURE__*/React.createElement("span", {

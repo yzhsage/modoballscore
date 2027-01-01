@@ -757,27 +757,27 @@ function DateNav({ dateStr, onPrev, onNext, onToday, dayType, overrideActive, ra
     <div className="date-nav">
       <button className="icon-btn allow" onClick={onPrev}>‹</button>
       <div className="date-nav-center">
-        <div className="date-nav-label">{d.getMonth() + 1}月{d.getDate()}日 <span className="weekday">週{WEEKDAY_LABELS[weekdayIdx(d)]}</span></div>
+        <div className="date-nav-label">{d.getMonth() + 1}月{d.getDate()}日 <span className="weekday">禮拜{WEEKDAY_LABELS[weekdayIdx(d)]}</span></div>
         {!editing ? (
           <button className={`daytype-badge ${dayType}`} onClick={() => setEditing(true)}>
-            {dayType === 'school' ? '🏫 上學日' : '🎈 假日'} ✎
+            {dayType === 'school' ? '🏫 讀冊日' : '🎈 放假日'} ✎
           </button>
         ) : (
           <div className="daytype-editor">
-            {[['auto', '依規則'], ['school', '上課日'], ['holiday', '假日']].map(([val, label]) => (
+            {[['auto', '照規則'], ['school', '讀冊日'], ['holiday', '放假日']].map(([val, label]) => (
               <button
                 key={val}
                 className={`daytype-opt${(val === 'auto' && !overrideActive) || val === (overrideActive || '') ? ' selected' : ''}`}
                 onClick={() => { onSetOverride(val); setEditing(false); }}
               >{label}</button>
             ))}
-            <button className="daytype-range-link" onClick={() => { setEditing(false); onOpenRangeSettings(); }}>設定日期區間</button>
+            <button className="daytype-range-link" onClick={() => { setEditing(false); onOpenRangeSettings(); }}>設定日期段</button>
           </div>
         )}
-        {rangeLabel && !overrideActive && <div className="daytype-range-hint">套用區間：{rangeLabel}</div>}
+        {rangeLabel && !overrideActive && <div className="daytype-range-hint">用這段：{rangeLabel}</div>}
       </div>
       <button className="icon-btn allow" onClick={onNext}>›</button>
-      <button className="today-btn allow" onClick={onToday}>今天</button>
+      <button className="today-btn allow" onClick={onToday}>今仔日</button>
     </div>
   );
 }
@@ -789,8 +789,8 @@ function DayTypeRangeEditor({ childName, selectedDate, settings, onAddRange, onD
   const [error, setError] = useState('');
   const ranges = Array.isArray(settings?.ranges) ? settings.ranges : [];
   const saveRange = () => {
-    if (!startDate || !endDate) { setError('請先選擇開始與結束日期。'); return; }
-    if (startDate > endDate) { setError('結束日期不可早於開始日期。'); return; }
+    if (!startDate || !endDate) { setError('請先揀開始佮結束的日子。'); return; }
+    if (startDate > endDate) { setError('結束的日子袂當比開始的較早。'); return; }
     onAddRange({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       startDate,
@@ -805,36 +805,36 @@ function DayTypeRangeEditor({ childName, selectedDate, settings, onAddRange, onD
     <div className="daytype-range-card">
       <div className="daytype-range-head">
         <div>
-          <div className="daytype-range-title">{childName} 的日期區間</div>
-          <div className="daytype-range-subtitle">區間規則只套用在目前的小孩；單日設定優先於區間。</div>
+          <div className="daytype-range-title">{childName} 的日期段</div>
+          <div className="daytype-range-subtitle">這段規則干焦用佇這馬的囡仔；一工的設定比這段較優先。</div>
         </div>
-        <button className="daytype-range-close" type="button" onClick={onClose} aria-label="關閉日期區間設定">✕</button>
+        <button className="daytype-range-close" type="button" onClick={onClose} aria-label="關起來日期段設定">✕</button>
       </div>
       <div className="daytype-range-fields">
-        <label className="daytype-range-field">開始日期
+        <label className="daytype-range-field">開始日
           <input className="daytype-range-input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </label>
-        <label className="daytype-range-field">結束日期
+        <label className="daytype-range-field">結束日
           <input className="daytype-range-input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </label>
       </div>
       <div className="daytype-range-type">
-        <button type="button" className={`daytype-range-choice holiday${type === 'holiday' ? ' selected' : ''}`} onClick={() => setType('holiday')}>🎈 設為假日</button>
-        <button type="button" className={`daytype-range-choice school${type === 'school' ? ' selected' : ''}`} onClick={() => setType('school')}>🏫 設為上課日</button>
+        <button type="button" className={`daytype-range-choice holiday${type === 'holiday' ? ' selected' : ''}`} onClick={() => setType('holiday')}>🎈 設做放假日</button>
+        <button type="button" className={`daytype-range-choice school${type === 'school' ? ' selected' : ''}`} onClick={() => setType('school')}>🏫 設做讀冊日</button>
       </div>
-      <button className="daytype-range-save" type="button" onClick={saveRange}>新增這段日期規則</button>
+      <button className="daytype-range-save" type="button" onClick={saveRange}>加新這段日期規則</button>
       {error && <div className="daytype-range-error">{error}</div>}
       <div className="daytype-range-list">
-        <div className="daytype-range-list-title">已設定區間</div>
+        <div className="daytype-range-list-title">已經設的段</div>
         {ranges.length === 0 ? (
-          <div className="daytype-range-empty">尚未設定區間，平日／週末會依原本的自動規則判斷。</div>
+          <div className="daytype-range-empty">猶未設段，平常日／禮拜尾會照原本的規則判斷。</div>
         ) : ranges.map((range) => (
           <div className="daytype-range-item" key={range.id}>
             <div className="daytype-range-item-info">
-              {range.type === 'school' ? '🏫 上課日' : '🎈 假日'}
+              {range.type === 'school' ? '🏫 讀冊日' : '🎈 放假日'}
               <small>{range.startDate} ～ {range.endDate}</small>
             </div>
-            <button className="daytype-range-delete" type="button" onClick={() => onDeleteRange(range.id)}>刪除</button>
+            <button className="daytype-range-delete" type="button" onClick={() => onDeleteRange(range.id)}>刣掉</button>
           </div>
         ))}
       </div>
@@ -852,7 +852,7 @@ function WeekNav({ mondayStr, onPrev, onNext, onThisWeek }) {
         <div className="date-nav-label">{start.getMonth() + 1}/{start.getDate()} - {end.getMonth() + 1}/{end.getDate()}</div>
       </div>
       <button className="icon-btn allow" onClick={onNext}>›</button>
-      <button className="today-btn allow" onClick={onThisWeek}>本週</button>
+      <button className="today-btn allow" onClick={onThisWeek}>這禮拜</button>
     </div>
   );
 }
@@ -913,7 +913,7 @@ function DailyRecordView({ childId, childData, dayTypeSettings, itemSettings, wh
           onClose={() => setRangeSettingsOpen(false)}
         />
       )}
-      <div className="section-title">共同項目</div>
+      <div className="section-title">逐工項目</div>
       <div className="item-list">
         {commonItems.map((item) => (
           <div className="item-row" key={item.id}>
@@ -922,7 +922,7 @@ function DailyRecordView({ childId, childData, dayTypeSettings, itemSettings, wh
           </div>
         ))}
       </div>
-      <div className="section-title">{dayType === 'school' ? '上課特別項目' : '假日特別項目'}</div>
+      <div className="section-title">{dayType === 'school' ? '讀冊日特別項目' : '放假日特別項目'}</div>
       <div className="item-list">
         {specialItems.map((item) => (
           <div className="item-row" key={item.id}>
@@ -960,7 +960,7 @@ function WeekCatchUpView({ childId, childData, dayTypeSettings, itemSettings, on
         onThisWeek={() => setWeekMonday(toDateStr(getMonday(new Date())))}
       />
 
-      <div className="section-title">共同項目</div>
+      <div className="section-title">逐工項目</div>
       <div className="week-table-wrap">
         <table className="week-table">
           <thead>
@@ -968,7 +968,7 @@ function WeekCatchUpView({ childId, childData, dayTypeSettings, itemSettings, on
               <th className="row-label-cell"></th>
               {dateStrs.map((ds) => {
                 const d = parseDateStr(ds);
-                return <th key={ds}>週{WEEKDAY_LABELS[weekdayIdx(d)]}<br /><span className="th-date">{d.getMonth() + 1}/{d.getDate()}</span></th>;
+                return <th key={ds}>禮拜{WEEKDAY_LABELS[weekdayIdx(d)]}<br /><span className="th-date">{d.getMonth() + 1}/{d.getDate()}</span></th>;
               })}
             </tr>
           </thead>
@@ -990,7 +990,7 @@ function WeekCatchUpView({ childId, childData, dayTypeSettings, itemSettings, on
         </table>
       </div>
 
-      <div className="section-title">當日特別項目</div>
+      <div className="section-title">這工特別項目</div>
       <div className="week-table-wrap">
         <table className="week-table">
           <thead>
@@ -998,7 +998,7 @@ function WeekCatchUpView({ childId, childData, dayTypeSettings, itemSettings, on
               <th className="row-label-cell"></th>
               {dateStrs.map((ds) => {
                 const d = parseDateStr(ds);
-                return <th key={ds}>週{WEEKDAY_LABELS[weekdayIdx(d)]}<br /><span className="th-date">{d.getMonth() + 1}/{d.getDate()}</span></th>;
+                return <th key={ds}>禮拜{WEEKDAY_LABELS[weekdayIdx(d)]}<br /><span className="th-date">{d.getMonth() + 1}/{d.getDate()}</span></th>;
               })}
             </tr>
           </thead>
@@ -1610,6 +1610,7 @@ function App() {
   const [pendingInfo, setPendingInfo] = useState([]); // [{key, queuedAt, error}]
 
   const [activeTab, setActiveTab] = useState('daily');
+  useEffect(() => { if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0; }, [activeTab]);
   const [dailyMode, setDailyMode] = useState('single');
   const [activeChild, setActiveChild] = useState('duoduo');
   const [selectedDate, setSelectedDate] = useState(toDateStr(new Date()));
@@ -1647,6 +1648,7 @@ function App() {
   }, []);
   const writeQueues = useRef({});
   const fetchAllRef = useRef(null);
+  const mainScrollRef = useRef(null);
   const retryPendingWritesRef = useRef(null);
   const pendingWrites = useRef(readPendingWrites());
   const pendingErrors = useRef({});
@@ -2235,13 +2237,13 @@ function App() {
             </div>
           )}
 
-          <div className="main-scroll">
+          <div className="main-scroll" ref={mainScrollRef}>
           {activeTab === 'daily' && (
             <>
               <ChildSwitch activeId={activeChild} onChange={setActiveChild} />
               <div className="mode-toggle">
-                <button className={`mode-btn allow${dailyMode === 'single' ? ' active' : ''}`} onClick={() => setDailyMode('single')}>單日紀錄</button>
-                <button className={`mode-btn allow${dailyMode === 'week' ? ' active' : ''}`} onClick={() => setDailyMode('week')}>整週補登</button>
+                <button className={`mode-btn allow${dailyMode === 'single' ? ' active' : ''}`} onClick={() => setDailyMode('single')}>一工紀錄</button>
+                <button className={`mode-btn allow${dailyMode === 'week' ? ' active' : ''}`} onClick={() => setDailyMode('week')}>規禮拜補登</button>
               </div>
               <div
                 className={`child-theme ${activeChild}`}
@@ -2356,7 +2358,7 @@ function App() {
               <span className="nav-glyph">📅</span><span className="label">紀錄</span>
             </button>
             <button className={`nav-btn${activeTab === 'summary' ? ' active' : ''}`} onClick={() => setActiveTab('summary')}>
-              <span className="nav-glyph">📊</span><span className="label">週統整</span>
+              <span className="nav-glyph">📊</span><span className="label">禮拜統整</span>
             </button>
             <button className={`nav-btn${activeTab === 'bonus' ? ' active' : ''}`} onClick={() => setActiveTab('bonus')}>
               <span className="nav-glyph">✍️</span><span className="label">加減分</span>
