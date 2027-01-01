@@ -74,6 +74,10 @@
   .sync-dot.error { background: #FF6B6B; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #FECDD3; }
   .sync-dot.connecting { background: #FFD166; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #FEF08A; }
   .sync-error-banner { background: #FFE4E6; color: #E11D48; font-size: 12px; font-weight: 700; padding: 10px 16px; text-align: center; border-bottom: 2px solid #FDA4AF; }
+  .pending-banner { background: #FEF9C3; color: #854D0E; font-size: 12px; font-weight: 700; padding: 10px 16px; border-bottom: 2px solid #FDE047; display: flex; flex-direction: column; gap: 8px; }
+  .pending-banner .pending-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pending-banner button { border: 1.5px solid #EAB308; background: #fff; color: #854D0E; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .pending-banner button.danger { border-color: #FDA4AF; color: #E11D48; }
   
   .whoami { display: flex; gap: 4px; border: 2.5px solid #2D3142; border-radius: 100px; padding: 3px; background: #fff; }
   .whoami button {
@@ -547,11 +551,30 @@ function readPendingWrites() {
   try {
     const raw = safeJsonParse(localStorage.getItem(LOCAL_PENDING_KEY), {});
     return Object.fromEntries(Object.entries(raw || {}).map(([key, value]) => {
-      if (value && (value.type === 'put' || value.type === 'patch')) return [key, value];
+      if (value && value.type === 'patch') {
+        // 舊版或損壞的 patch 可能缺 updates，送出去只會一直被拒；
+        // 有 snapshot 就改成整份 put 自行修復，沒有就保留讓使用者在畫面上處理。
+        if (value.updates && typeof value.updates === 'object' && Object.keys(value.updates).length) return [key, value];
+        if (value.snapshot !== undefined) return [key, { type: 'put', value: value.snapshot, snapshot: value.snapshot, queuedAt: value.queuedAt }];
+        return [key, value];
+      }
+      if (value && value.type === 'put') {
+        if (value.value !== undefined) return [key, value];
+        if (value.snapshot !== undefined) return [key, { ...value, value: value.snapshot }];
+        return [key, value];
+      }
       return [key, { type: 'put', value, snapshot: value }];
     }));
   } catch (e) { return {}; }
 }
+const PENDING_KEY_LABELS = {
+  'records-duoduo': '多多紀錄',
+  'records-qiuqiu': '球球紀錄',
+  'daytype-settings': '上課／假日設定',
+  'daytype-overrides': '舊版日期設定',
+  'settings-base-score': '起始底分',
+  'settings-exchange-rate': '兌換匯率',
+};
 function writePendingWrites(value) {
   try { localStorage.setItem(LOCAL_PENDING_KEY, JSON.stringify(value)); return true; }
   catch (e) { console.error('pending write cache error', e); return false; }
@@ -671,6 +694,11 @@ async function dbGet(key, fallback) {
     return { __error: true, fallback };
   }
 }
+function describeWriteError(e, res) {
+  if (res && !res.ok) return `雲端拒絕（HTTP ${res.status}）`;
+  if (e && e.name === 'AbortError') return '連線逾時';
+  return '網路連線失敗';
+}
 async function dbSet(key, value) {
   try {
     const res = await dbRequest(key, {
@@ -678,11 +706,11 @@ async function dbSet(key, value) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(value),
     });
-    if (!res.ok) throw new Error('write failed');
-    return true;
+    if (!res.ok) return { ok: false, error: describeWriteError(null, res) };
+    return { ok: true };
   } catch (e) {
     console.error('dbSet error', key, e);
-    return false;
+    return { ok: false, error: describeWriteError(e) };
   }
 }
 async function dbPatch(updates) {
@@ -692,11 +720,11 @@ async function dbPatch(updates) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
     });
-    if (!res.ok) throw new Error('patch failed');
-    return true;
+    if (!res.ok) return { ok: false, error: describeWriteError(null, res) };
+    return { ok: true };
   } catch (e) {
     console.error('dbPatch error', e);
-    return false;
+    return { ok: false, error: describeWriteError(e) };
   }
 }
 
@@ -1609,6 +1637,7 @@ function App() {
   const [dayTypeSettings, setDayTypeSettings] = useState(emptyDayTypeSettings());
   const [whoAmI, setWhoAmI] = useState(() => readWhoAmI());
   const [syncStatus, setSyncStatus] = useState('connecting');
+  const [pendingInfo, setPendingInfo] = useState([]); // [{key, queuedAt, error}]
 
   const [activeTab, setActiveTab] = useState('daily');
   const [dailyMode, setDailyMode] = useState('single');
@@ -1650,6 +1679,14 @@ function App() {
   const fetchAllRef = useRef(null);
   const retryPendingWritesRef = useRef(null);
   const pendingWrites = useRef(readPendingWrites());
+  const pendingErrors = useRef({});
+  const refreshPendingInfo = () => {
+    setPendingInfo(Object.entries(pendingWrites.current).map(([key, pending]) => ({
+      key,
+      queuedAt: pending && pending.queuedAt ? pending.queuedAt : 0,
+      error: pendingErrors.current[key] || null,
+    })));
+  };
   const fetchVersion = useRef(0);
   const localMutationVersion = useRef(0);
   const markLocalMutation = () => { localMutationVersion.current += 1; };
@@ -1697,7 +1734,10 @@ function App() {
     }
     const anyError = [dd, qq, settings, legacyOverrides, base, rate].some((r) => r && r.__error);
     const hasPendingData = Object.keys(pendingWrites.current).length > 0;
-    setSyncStatus(anyError ? 'error' : hasPendingData ? 'connecting' : 'ok');
+    const hasPendingError = Object.keys(pendingErrors.current).length > 0;
+    // 讀取成功不能把寫入失敗蓋成黃燈，否則卡住的待送出永遠看不出原因。
+    setSyncStatus(anyError || hasPendingError ? 'error' : hasPendingData ? 'connecting' : 'ok');
+    refreshPendingInfo();
     
     const rawDD = applyRemoteOrLocal(STORAGE_KEYS.duoduo, dd, emptyChildData());
     const rawQQ = applyRemoteOrLocal(STORAGE_KEYS.qiuqiu, qq, emptyChildData());
@@ -1758,6 +1798,7 @@ function App() {
     const nextCachedRate = cachedRateNumber !== null && cachedRateNumber > 0 ? cachedRateNumber : 5;
     setExchangeRate(nextCachedRate);
     setExchangeRateInput(String(nextCachedRate));
+    refreshPendingInfo();
     retryPendingWritesRef.current?.();
     fetchAllRef.current?.(true);
     const interval = setInterval(() => { retryPendingWritesRef.current?.(); fetchAllRef.current?.(false); }, 15000);
@@ -1774,45 +1815,89 @@ function App() {
     };
   }, [authStatus]);
 
-  const finishPending = (key, pendingAtStart, ok) => {
-    if (ok && pendingWrites.current[key] === pendingAtStart) {
-      const nextPending = { ...pendingWrites.current };
-      delete nextPending[key];
-      pendingWrites.current = nextPending;
-      writePendingWrites(nextPending);
+  const finishPending = (key, pendingAtStart, result) => {
+    const ok = !!(result && result.ok);
+    if (ok) {
+      delete pendingErrors.current[key];
+      if (pendingWrites.current[key] === pendingAtStart) {
+        const nextPending = { ...pendingWrites.current };
+        delete nextPending[key];
+        pendingWrites.current = nextPending;
+        writePendingWrites(nextPending);
+      }
+    } else {
+      pendingErrors.current[key] = (result && result.error) || '送出失敗';
     }
-    setSyncStatus(ok ? (Object.keys(pendingWrites.current).length ? 'connecting' : 'ok') : 'error');
+    refreshPendingInfo();
+    setSyncStatus(ok
+      ? (Object.keys(pendingErrors.current).length ? 'error' : Object.keys(pendingWrites.current).length ? 'connecting' : 'ok')
+      : 'error');
     return ok;
   };
   const flushPending = (key) => enqueueWrite(key, async () => {
     const pendingAtStart = pendingWrites.current[key];
     if (!pendingAtStart) return true;
-    const ok = pendingAtStart.type === 'patch'
-      ? await dbPatch(pendingAtStart.updates)
-      : await dbSet(key, pendingAtStart.value);
-    return finishPending(key, pendingAtStart, ok);
+    let result;
+    if (pendingAtStart.type === 'patch') {
+      const updates = pendingAtStart.updates;
+      result = updates && typeof updates === 'object' && Object.keys(updates).length
+        ? await dbPatch(updates)
+        : { ok: false, error: '待送出資料格式損壞' };
+    } else if (pendingAtStart.value === undefined) {
+      result = { ok: false, error: '待送出資料格式損壞' };
+    } else {
+      result = await dbSet(key, pendingAtStart.value);
+    }
+    return finishPending(key, pendingAtStart, result);
   });
   const persist = (key, value) => {
     writeLocalCache(key, value);
-    pendingWrites.current = { ...pendingWrites.current, [key]: { type: 'put', value, snapshot: value } };
+    const previous = pendingWrites.current[key];
+    pendingWrites.current = { ...pendingWrites.current, [key]: { type: 'put', value, snapshot: value, queuedAt: (previous && previous.queuedAt) || Date.now() } };
     writePendingWrites(pendingWrites.current);
+    refreshPendingInfo();
     return flushPending(key);
   };
   const persistPatch = (key, snapshot, updates) => {
     writeLocalCache(key, snapshot);
     const previous = pendingWrites.current[key];
-    const previousUpdates = previous && previous.type === 'patch' ? previous.updates : {};
+    const previousUpdates = previous && previous.type === 'patch' && previous.updates ? previous.updates : {};
     pendingWrites.current = {
       ...pendingWrites.current,
-      [key]: { type: 'patch', updates: { ...previousUpdates, ...updates }, snapshot },
+      [key]: { type: 'patch', updates: { ...previousUpdates, ...updates }, snapshot, queuedAt: (previous && previous.queuedAt) || Date.now() },
     };
     writePendingWrites(pendingWrites.current);
+    refreshPendingInfo();
     return flushPending(key);
   };
   const retryPendingWrites = () => {
     Object.keys(pendingWrites.current).forEach((key) => {
       if (!writeQueues.current[key]) flushPending(key);
     });
+  };
+  const downloadPendingBackup = () => {
+    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), pending: pendingWrites.current }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `modoballscore-pending-backup-${toDateStr(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+  const discardPending = (key) => {
+    const label = PENDING_KEY_LABELS[key] || key;
+    if (!window.confirm(`確定放棄「${label}」這筆卡住的待送出資料？\n\n放棄後畫面會改以雲端版本為準，這筆只存在本機的修改會消失。建議先按「下載備份」保存一份。`)) return;
+    const nextPending = { ...pendingWrites.current };
+    delete nextPending[key];
+    pendingWrites.current = nextPending;
+    delete pendingErrors.current[key];
+    writePendingWrites(nextPending);
+    refreshPendingInfo();
+    setSyncStatus(Object.keys(nextPending).length ? 'connecting' : 'ok');
+    fetchAllRef.current?.(false);
   };
   fetchAllRef.current = fetchAll;
   retryPendingWritesRef.current = retryPendingWrites;
@@ -2010,8 +2095,21 @@ function App() {
               >登出</button>
             </div>
           </div>
-          {syncStatus === 'error' && (
+          {syncStatus === 'error' && pendingInfo.length === 0 && (
             <div className="sync-error-banner">⚠️ 雲端同步失敗；資料已暫存於本機，恢復網路後會自動重試</div>
+          )}
+          {pendingInfo.some((p) => p.error || Date.now() - p.queuedAt > 20000) && (
+            <div className="pending-banner">
+              <div>⚠️ 有資料待送出卡住（其他資料同步正常）：</div>
+              {pendingInfo.filter((p) => p.error || Date.now() - p.queuedAt > 20000).map((p) => (
+                <div className="pending-row" key={p.key}>
+                  <span>{PENDING_KEY_LABELS[p.key] || p.key}{p.error ? `（${p.error}）` : '（送出中逾時）'}</span>
+                  <button onClick={() => retryPendingWrites()}>立即重試</button>
+                  <button onClick={downloadPendingBackup}>下載備份</button>
+                  <button className="danger" onClick={() => discardPending(p.key)}>放棄這筆</button>
+                </div>
+              ))}
+            </div>
           )}
 
           <div className="main-scroll">
