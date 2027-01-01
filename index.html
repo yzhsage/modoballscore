@@ -40,12 +40,11 @@
     background-position: 5% 10%, 92% 8%, 75% 50%, 12% 70%, 60% 90%;
     background-repeat: repeat;
     background-size: 220px 220px, 280px 280px, 240px 240px, 260px 260px, 200px 200px;
-    height: 100%;
-    height: 100dvh;
+    position: fixed;
+    inset: 0;
     max-width: 500px;
     margin: 0 auto;
     padding-bottom: 0;
-    position: relative;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
     display: flex;
     flex-direction: column;
@@ -55,7 +54,7 @@
 
   /* 頂部導覽欄 - 彩虹漸層 */
   .header {
-    padding: 16px 18px;
+    padding: calc(16px + env(safe-area-inset-top)) 18px 16px;
     display: flex; align-items: center; justify-content: space-between;
     border-bottom: 4px solid;
     border-image: linear-gradient(90deg, #FF6B6B, #FFD166, #06D6A0, #118AB2, #9D4EDD) 1;
