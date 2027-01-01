@@ -19,7 +19,8 @@
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <style>
   * { box-sizing: border-box; }
-  html, body, #root { margin: 0; padding: 0; height: 100%; }
+  html, body, #root { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; }
+  body { position: fixed; inset: 0; overflow: hidden; }
   body {
     font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     color: #2D3142;
@@ -53,7 +54,7 @@
   .num { font-family: 'Fredoka', sans-serif; font-weight: 600; }
 
   /* 頂部導覽欄 - 彩虹漸層 */
-  .header {
+  .header { touch-action: none;
     padding: calc(16px + env(safe-area-inset-top)) 18px 16px;
     display: flex; align-items: center; justify-content: space-between;
     border-bottom: 4px solid;
@@ -277,7 +278,7 @@
   .confirm-text { font-size: 11px; font-weight: 700; color: #EF4444; }
 
   /* 底部導覽列 - Rainbow Glow */
-  .bottom-nav {
+  .bottom-nav { touch-action: none;
     width: 100%; background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -360,7 +361,7 @@
 
   @media (max-width: 520px) {
     /* 手機版：品牌列與操作列分開，避免標題被同步狀態／切換器遮住 */
-    .header { padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
+    .header { touch-action: none; padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
     .header-brand { flex: 1 1 100%; gap: 7px; min-width: 0; }
     .header-logo { width: 36px; height: 36px; flex-basis: 36px; border-radius: 9px; }
     .header-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; letter-spacing: 0; }
