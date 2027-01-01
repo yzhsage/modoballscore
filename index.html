@@ -196,14 +196,15 @@
   .recorded-note { text-align: center; font-size: 12px; color: #94A3B8; margin-top: 20px; font-family: 'Fredoka', sans-serif; font-weight: 500; }
 
   /* 週補登表格 */
-  .week-table-wrap { overflow-x: auto; border: 2.5px solid #E2E8F0; border-radius: 18px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
-  .week-table { border-collapse: collapse; width: 100%; min-width: 460px; }
-  .week-table th, .week-table td { text-align: center; padding: 8px 4px; font-size: 12px; }
+  .week-table-wrap { overflow: hidden; border: 2.5px solid #E2E8F0; border-radius: 18px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+  .week-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  .week-table th:first-child, .week-table td:first-child { width: 64px; }
+  .week-table th, .week-table td { text-align: center; padding: 8px 1px; font-size: 12px; }
   .week-table thead th { font-family: 'Fredoka', sans-serif; color: #7C3AED; font-weight: 700; border-bottom: 2.5px solid #E2E8F0; background: #F8FAFC; }
   .th-date { font-size: 10px; color: #94A3B8; }
-  .row-label-cell { text-align: left; font-size: 13px; font-weight: 700; padding-left: 12px; white-space: nowrap; position: sticky; left: 0; background: #fff; color: #334155; }
+  .row-label-cell { text-align: left; font-size: 12px; font-weight: 700; padding-left: 8px; word-break: break-all; background: #fff; color: #334155; }
   .grid-cell {
-    width: 36px; height: 32px; border-radius: 10px; border: 2px solid #E2E8F0; background: #F8FAFC;
+    width: 100%; max-width: 36px; height: 32px; border-radius: 10px; padding: 0; border: 2px solid #E2E8F0; background: #F8FAFC;
     font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13px; color: #CBD5E1; cursor: pointer;
     transition: all .1s ease;
   }
@@ -213,7 +214,7 @@
   .grid-cell.g-C { background: #0EA5E9; border-color: #0EA5E9; color: #fff; box-shadow: 0 2px 0 #0369A1; }
   .grid-cell.g-D { background: #F59E0B; border-color: #F59E0B; color: #fff; box-shadow: 0 2px 0 #B45309; }
   .grid-cell.g-E { background: #EF4444; border-color: #EF4444; color: #fff; box-shadow: 0 2px 0 #B91C1C; }
-  .grid-cell.disabled { background: repeating-linear-gradient(45deg, #F1F5F9, #F1F5F9 4px, #E2E8F0 4px, #E2E8F0 8px); border: none; width: 36px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: transparent; }
+  .grid-cell.disabled { background: repeating-linear-gradient(45deg, #F1F5F9, #F1F5F9 4px, #E2E8F0 4px, #E2E8F0 8px); border: none; width: 100%; max-width: 36px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: transparent; }
 
   /* Sheet 彈出選擇器 */
   .sheet-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; z-index: 30; }
@@ -301,7 +302,7 @@
   .mode-btn:active { transform: translateY(2px); }
 
   .loading-screen { display: flex; align-items: center; justify-content: center; height: 100%; font-family: 'Fredoka', sans-serif; color: #64748B; font-size: 18px; font-weight: 700; }
-  .main-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .main-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
   /* 登入畫面 */
   .login-screen { flex: 1; overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); }
