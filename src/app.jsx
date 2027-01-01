@@ -1429,7 +1429,7 @@ function TotalView({
       </div>
 
       <button className="settings-toggle allow" onClick={() => setShowSettings((v) => !v)}>
-        {showSettings ? '▲ 隱藏設定' : '⚙️ 調整匯率 / 起始初始分數'}
+        {showSettings ? '▲ 隱藏設定' : '⚙️ 調整匯率 / 起始底分 / 評分項目'}
       </button>
       {showSettings && (
         <div className="settings-panel">

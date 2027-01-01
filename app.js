@@ -2015,7 +2015,7 @@ function TotalView({
   })), /*#__PURE__*/React.createElement("button", {
     className: "settings-toggle allow",
     onClick: () => setShowSettings(v => !v)
-  }, showSettings ? '▲ 隱藏設定' : '⚙️ 調整匯率 / 起始初始分數'), showSettings && /*#__PURE__*/React.createElement("div", {
+  }, showSettings ? '▲ 隱藏設定' : '⚙️ 調整匯率 / 起始底分 / 評分項目'), showSettings && /*#__PURE__*/React.createElement("div", {
     className: "settings-panel"
   }, /*#__PURE__*/React.createElement("div", {
     className: "settings-row"
