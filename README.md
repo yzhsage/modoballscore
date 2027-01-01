@@ -1,75 +1,86 @@
-# 多多與球球記分本：圖示與手機 App 顯示修正
+# 多多與球球記分本
 
-## 檢查結果
+給多多、球球兩兄弟的每日行為記分本：每日 A–E 評分（A +3、B +1、C 0、D −1、E −2）、
+整週補登、週統整與趨勢、額外加減分、累計總分換零用金、願望清單。
+爸爸、媽媽各用自己的帳號登入，資料即時同步到兩支手機。
 
-原始 `index.html` 的頁首只有一個以 emoji 文字組成的 inline SVG favicon：
+線上版：https://yzhsage.github.io/modoballscore/
 
-```html
-<link rel="icon" href="data:image/svg+xml,...🏆...</svg>" />
+## 開發方式
+
+原始碼是 `src/app.jsx`（React 18 UMD + JSX），**不要直接改 `app.js`**。
+改完原始碼後預先編譯，瀏覽器不再即時轉譯：
+
+```bash
+npm install
+npm run build   # src/app.jsx -> app.js
+npm test        # 純函式邏輯測試（tests/logic.test.mjs）
 ```
 
-這個設定只能處理瀏覽器分頁圖示，沒有提供 `apple-touch-icon`、Web App Manifest 或 Android 安裝捷徑所需的 PNG 圖示。不同手機瀏覽器／WebView 對 emoji 字型與 data URI SVG 的支援也不一致，因此加入手機桌面時可能顯示預設圖示、空白圖示或不正確的圖示。
-
-原始程式也沒有在頁首實際放置圖片；頁首標題是文字與 emoji。修正版已把新的 SVG 放到頁首，並保留文字標題，讓標題與桌面圖示使用同一個視覺識別。另已加入手機版兩列頁首排版：第一列放圖示與標題，第二列放同步狀態及「爸爸／媽媽」切換器，避免窄螢幕下元件互相遮蓋。
-
-## 已產生的資產
-
-| 檔案 | 用途 |
-|---|---|
-| `modoball-score-icon.svg` | 主要向量圖示；可作為頁首圖片與瀏覽器 SVG favicon |
-| `modoball-score-icon-180.png` | iOS `apple-touch-icon` 備援 |
-| `modoball-score-icon-192.png` | Android／PWA 常用圖示尺寸 |
-| `modoball-score-icon-512.png` | Android／PWA 高解析度圖示尺寸 |
-| `manifest.webmanifest` | PWA 名稱、啟動畫面色彩、standalone 模式與圖示宣告 |
-| `index-fixed.html` | 已接入圖示與 PWA 設定的完整 HTML 修正版 |
-
-## 使用方式
-
-將上述檔案放在同一個網站根目錄，使用 `index-fixed.html` 取代原本的 `index.html`，或把修正版中的 head 標籤、頁首 `header-brand` 結構與對應 CSS 合併回原檔。網站必須透過 HTTPS 或 localhost 提供，手機才會正常讀取 PWA 安裝相關資源。
-
-若只想使用主要 SVG，頁首圖片可使用：
-
-```html
-<img src="./modoball-score-icon.svg" alt="" width="40" height="40" aria-hidden="true">
-```
-
-修正版已額外加入：
-
-```html
-<link rel="icon" type="image/svg+xml" href="./modoball-score-icon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="./modoball-score-icon-512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./modoball-score-icon-180.png">
-<link rel="manifest" href="./manifest.webmanifest">
-```
-
-第一次重新安裝前，請先移除手機桌面上的舊捷徑，再重新整理網站並重新加入主畫面；手機通常會快取舊圖示。
-
-
-## 日期規則功能
-
-多多與球球現在各自擁有獨立的日期設定。請先在「多多／球球」切換器選擇要設定的孩子，再於單日日期下方點擊「上課日／假日」按鈕，選擇「設定日期區間」。輸入開始日期與結束日期後，可將整段設為假日或上課日，並可新增多段規則。
-
-日期判斷的優先順序是：單日覆寫最高，其次是日期區間，最後才是原本依星期一至星期五為上課日、週六日為假日的自動判斷。若日期區間重疊，後新增的區間優先。週補登畫面也會依目前孩子自己的日期規則顯示上課／假日特別項目。
-
-原本舊版共用的 `daytype-overrides` 資料仍可讀取。第一次使用新版日期設定時，舊有單日設定會分別複製到多多與球球作為初始值；之後兩位孩子的修改會寫入新的 `daytype-settings`，彼此不再連動。
-
-建議的寒暑假設定方式是：例如先在球球的日期區間設定中新增 `2026-07-01` 至 `2026-08-31` 為假日，再新增實際需要上課的幾週為上課日。因為後新增的重疊區間優先，所以假期中的上課週會自動顯示上課特別項目；多多則可依自己的實際作息另行設定。
+部署就是把整個目錄推上 GitHub Pages（`index.html` + `app.js` + `sw.js` + 圖示）。
+`sw.js` 是 service worker：導覽與程式 network-first（永遠拿最新版）、圖示 cache-first，
+離線也能開殼看本機快取。
 
 ## 登入與資料庫存取控制
 
-記分本已改為需要登入：用 Firebase Authentication 的電子郵件／密碼登入，
-只有爸爸與媽媽兩個帳號（UID 白名單寫在 `index.html` 的 `AUTH_ALLOWED_USERS`）
-能進入；資料庫請求會帶 ID token，未登入不會讀寫資料庫。
-登入狀態保存在裝置上（refresh token 存 localStorage），ID token 過期會自動換新；
-頁首有「登出」按鈕，換人使用時請先登出。
+用 Firebase Authentication 的電子郵件／密碼登入，只有爸爸與媽媽兩個帳號
+（UID 白名單寫在 `src/app.jsx` 的 `AUTH_ALLOWED_USERS`）能進入；
+資料庫請求帶 ID token，未登入不讀寫。登入狀態保存在裝置上
+（refresh token 存 localStorage），ID token 過期自動換新；頁首有「登出」按鈕。
 
-啟用順序（順序很重要，不要先套規則，否則舊版會立刻讀不到資料）：
+Firebase Web `apiKey` 寫在 `src/app.jsx` 的 `FIREBASE_API_KEY`，
+它是公開的專案識別碼、不是密碼；真正的存取控制靠 Realtime Database 規則
+（repo 根目錄 `firebase.rules.json`，只允許爸爸、媽媽兩個 UID 讀寫根節點，
+新資料 key 自動涵蓋，不需改規則）。
 
-1. 到 Firebase 主控台「專案設定 → 一般 → 您的應用程式」查看 Web 應用程式的
-   `apiKey`（若專案還沒有 Web 應用程式，先新增一個），填入 `index.html` 的
-   `FIREBASE_API_KEY` 常數。apiKey 是公開的專案識別碼、不是密碼。
-2. 部署新版 `index.html`，用爸爸與媽媽的帳號各登入一次，確認能正常讀寫、同步。
-3. 最後才到 Firebase 主控台 Realtime Database「規則」頁籤，貼上 repo 根目錄
-   `firebase.rules.json` 的內容並發布。規則只允許爸爸、媽媽兩個 UID 讀寫，
-   其餘（含未登入）全拒。
-4. 發布規則後再各登入一次確認同步正常，並確認未登入時只會看到登入畫面。
+首次啟用順序（順序很重要，不要先套規則，否則舊版會立刻讀不到資料）：
+
+1. 填入 `FIREBASE_API_KEY` 後部署新版。
+2. 爸爸、媽媽各登入一次，確認能正常讀寫、同步。
+3. 最後才到 Firebase 主控台 Realtime Database「規則」頁籤貼上
+   `firebase.rules.json` 並發布。
+4. 發布後再各登入一次確認同步正常，未登入只會看到登入畫面。
+
+## 資料結構（Firebase Realtime Database）
+
+| key | 內容 |
+|---|---|
+| `records-duoduo` / `records-qiuqiu` | 每名小孩的 `days`（每日分數，`scores` 以項目 id 為 key）、`bonuses`（加減分）、`deductions`（兌換扣點）、`wishes`（願望清單） |
+| `daytype-settings` | 每名小孩的上課／假日單日覆寫與日期區間 |
+| `daytype-overrides` | 舊版共用日型覆寫，只讀取遷移、不再寫入 |
+| `settings-base-score` | 每名小孩起始底分 |
+| `settings-exchange-rate` | 兌換匯率（1 點 = 幾元，預設 5） |
+| `settings-items` | 每名小孩自訂評分項目 `{duoduo:{common,school,holiday},qiuqiu:{...}}`，項目 `{id,name,archived?}` |
+
+舊版分數以中文項目名稱為 key（例如 `起床`），讀取時自動對應成預設項目 id
+（`wake`、`lunch`、`nap`、`tidy`、`dinner`、`bath`、`sleep`、
+`school`、`homework`、`bag`、`math`、`language`、`behavior`）；
+新分數一律以 id 儲存，所以改項目名稱不影響歷史分數。
+
+## 同步機制
+
+- 每 15 秒同步一次，讀取用 Firebase ETag 條件請求（`If-None-Match`），
+  雲端沒變回 304、不下載內容；寫入成功後失效對應 key 的 ETag。
+- 寫入先進本機 pending 佇列（localStorage）再送出，斷網或失敗自動重試；
+  卡住時畫面橫幅顯示哪一筆、什麼原因，可下載備份後放棄該筆。
+- 本機快取讓離線時仍可看資料。
+
+## 功能備註
+
+- **日型與計分**：統計只算當日日型適用的項目（共同 + 上課或假日其一）。
+  某天改日型後，不適用項目的舊分數保留但不計入，改回來就恢復計算。
+- **自訂項目**：總分頁「調整匯率 / 起始初始分數」設定區內可改名、新增、封存／還原
+  每名小孩三個分類的項目。封存項目不出現在每日／週補登，歷史分數仍計入總分與統計。
+- **願望清單**：總分頁每名小孩卡片下，價格（新台幣）換算所需點數（無條件進位），
+  顯示進度條；兌換時同一個 patch 新增扣點紀錄（原因「兌換：名稱」）並刪除願望。
+  餘額不足仍可兌換變負分（與既有扣點一致的故意設計），確認對話框會提醒。
+- **小孩唯讀模式**：頁首「小孩模式」開啟後只能看、不能改（切換小孩、分頁、日期導覽可用），
+  重開 app 仍唯讀；按「解鎖」輸入爸爸或媽媽的登入密碼驗證後解除。
+- **日期規則**：單日覆寫優先，其次日期區間，最後平日上課／週末假日的自動判斷；
+  區間重疊時後新增的優先。兩名小孩各自獨立設定。
+
+## 圖示
+
+`modoball-score-icon.svg` 為主要向量圖示，另有 180／192／512 PNG 與
+`manifest.webmanifest` 供 iOS／Android 加入主畫面。第一次重新安裝前，
+先移除手機桌面上的舊捷徑再重新加入，手機通常會快取舊圖示。

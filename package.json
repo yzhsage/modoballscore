@@ -1,0 +1,14 @@
+{
+  "description": "多多與球球記分本",
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-react": "^7.26.0"
+  },
+  "name": "modoballscore",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/logic.test.mjs"
+  },
+  "version": "1.0.0"
+}
