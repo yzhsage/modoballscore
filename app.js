@@ -288,11 +288,11 @@ function readPendingWrites() {
 const PENDING_KEY_LABELS = {
   'records-duoduo': '多多紀錄',
   'records-qiuqiu': '球球紀錄',
-  'daytype-settings': '上課／假日設定',
+  'daytype-settings': '讀冊日／放假日設定',
   'daytype-overrides': '舊版日期設定',
-  'settings-base-score': '起始底分',
-  'settings-exchange-rate': '兌換匯率',
-  'settings-items': '評分項目設定'
+  'settings-base-score': '起頭分',
+  'settings-exchange-rate': '換算率',
+  'settings-items': '項目設定'
 };
 function writePendingWrites(value) {
   try {
@@ -489,9 +489,9 @@ async function dbGet(key, fallback) {
   }
 }
 function describeWriteError(e, res) {
-  if (res && !res.ok) return `雲端拒絕（HTTP ${res.status}）`;
-  if (e && e.name === 'AbortError') return '連線逾時';
-  return '網路連線失敗';
+  if (res && !res.ok) return `雲端毋收（HTTP ${res.status}）`;
+  if (e && e.name === 'AbortError') return '連線傷久';
+  return '網路連袂上';
 }
 async function dbSet(key, value) {
   try {
@@ -626,7 +626,7 @@ const LEGACY_ITEM_NAME_TO_ID = {
   '語言': 'language',
   '行為': 'behavior'
 };
-const ITEM_CATEGORIES = [['common', '共同項目'], ['school', '上課特別項目'], ['holiday', '假日特別項目']];
+const ITEM_CATEGORIES = [['common', '逐工項目'], ['school', '讀冊日特別項目'], ['holiday', '放假日特別項目']];
 function cloneDefaultItems() {
   return {
     common: DEFAULT_ITEMS.common.map(item => ({
@@ -1300,7 +1300,7 @@ function DailyRecordView({
     onChange: g => onScoreChange(childId, selectedDate, item.id, g)
   })))), /*#__PURE__*/React.createElement("div", {
     className: "recorded-note"
-  }, "\u7576\u65E5\u5C0F\u8A08 ", dayScoreTotal(day, selectedDate, childSettings, childItemSettings) >= 0 ? '+' : '', dayScoreTotal(day, selectedDate, childSettings, childItemSettings), " \u5206\u30FB\u6700\u5F8C\u7531\u3010 ", day.recordedBy || whoAmI, " \u3011\u7D00\u9304"));
+  }, "\u9019\u5DE5\u5C0F\u8A08 ", dayScoreTotal(day, selectedDate, childSettings, childItemSettings) >= 0 ? '+' : '', dayScoreTotal(day, selectedDate, childSettings, childItemSettings), " \u5206\u30FB\u4E0A\u5C3E\u4ED4\u662F\u3010 ", day.recordedBy || whoAmI, " \u3011\u8A18\u7684"));
 }
 
 /* ---------------------------------------------------------
@@ -1457,7 +1457,7 @@ function BreakdownList({
     return /*#__PURE__*/React.createElement("div", {
       className: "breakdown-row",
       key: item.id
-    }, /*#__PURE__*/React.createElement("span", null, item.name, item.archived ? '（已封存）' : ''), /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("span", null, item.name, item.archived ? '（囥起來矣）' : ''), /*#__PURE__*/React.createElement("span", {
       className: v > 0 ? 'pos' : v < 0 ? 'neg' : ''
     }, v > 0 ? `+${v}` : v));
   }));
@@ -1781,11 +1781,11 @@ function WishList({
   const submit = () => {
     const priceNumber = finiteNumber(price);
     if (!name.trim()) {
-      setFormError('請填寫願望名稱');
+      setFormError('請填願望名');
       return;
     }
     if (priceNumber === null || priceNumber <= 0) {
-      setFormError('請輸入大於 0 的價格');
+      setFormError('價錢愛比 0 較大');
       return;
     }
     setFormError('');
@@ -1803,9 +1803,9 @@ function WishList({
     style: {
       color: child.color
     }
-  }, child.emoji, " ", child.name, " \u7684\u9858\u671B\u6E05\u55AE"), safeWishes.length === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, child.emoji, " ", child.name, " \u7684\u9858\u671B\u55AE"), safeWishes.length === 0 ? /*#__PURE__*/React.createElement("div", {
     className: "empty-note"
-  }, "\u5C1A\u7121\u9858\u671B\uFF0C\u5148\u65B0\u589E\u4E00\u500B\u76EE\u6A19\u5427") : /*#__PURE__*/React.createElement("div", {
+  }, "\u7336\u7121\u9858\u671B\uFF0C\u5148\u52A0\u4E00\u4E2A\u76EE\u6A19") : /*#__PURE__*/React.createElement("div", {
     className: "wish-list"
   }, safeWishes.map(wish => {
     const needed = wishPointsNeeded(wish.price, exchangeRate);
@@ -1819,7 +1819,7 @@ function WishList({
       className: "wish-name"
     }, wish.name), /*#__PURE__*/React.createElement("span", {
       className: "wish-price"
-    }, "$", Number(wish.price).toLocaleString(), "\u30FB\u9700 ", needed, " \u9EDE")), /*#__PURE__*/React.createElement("div", {
+    }, "$", Number(wish.price).toLocaleString(), "\u30FB\u611B ", needed, " \u9EDE")), /*#__PURE__*/React.createElement("div", {
       className: "wish-progress"
     }, /*#__PURE__*/React.createElement("div", {
       className: "wish-progress-bar",
@@ -1829,23 +1829,23 @@ function WishList({
       }
     })), /*#__PURE__*/React.createElement("div", {
       className: "wish-meta"
-    }, /*#__PURE__*/React.createElement("span", null, "\u76EE\u524D ", safeBalance, " \u9EDE", needed > safeBalance ? `，還差 ${needed - safeBalance} 點` : '，可以兌換了！'), /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("span", null, "\u9019\u99AC ", safeBalance, " \u9EDE", needed > safeBalance ? `，猶欠 ${needed - safeBalance} 點` : '，會當換矣！'), /*#__PURE__*/React.createElement("span", {
       className: "wish-actions"
     }, /*#__PURE__*/React.createElement("button", {
       className: "wish-redeem-btn",
       onClick: () => onRedeemWish(child.id, wish)
-    }, "\u514C\u63DB"), /*#__PURE__*/React.createElement("button", {
+    }, "\u63DB"), /*#__PURE__*/React.createElement("button", {
       className: "wish-delete-btn",
       onClick: () => {
-        if (window.confirm(`確定刪除願望「${wish.name}」？`)) onDeleteWish(child.id, wish.id);
+        if (window.confirm(`確定欲刣掉願望「${wish.name}」？`)) onDeleteWish(child.id, wish.id);
       }
-    }, "\u522A\u9664"))));
+    }, "\u5223\u6389"))));
   })), /*#__PURE__*/React.createElement("div", {
     className: "wish-form"
   }, /*#__PURE__*/React.createElement("input", {
     type: "text",
     className: "input",
-    placeholder: "\u9858\u671B\u540D\u7A31\uFF0C\u4F8B\u5982\uFF1A\u6A02\u9AD8\u7A4D\u6728",
+    placeholder: "\u9858\u671B\u540D\uFF0C\u8B6C\u8AD6\u8B1B\uFF1A\u6A02\u9AD8\u7A4D\u6728",
     value: name,
     onChange: e => setName(e.target.value)
   }), /*#__PURE__*/React.createElement("input", {
@@ -1854,13 +1854,13 @@ function WishList({
     max: "1000000",
     step: "any",
     className: "input",
-    placeholder: "\u50F9\u683C ($)",
+    placeholder: "\u50F9\u9322 ($)",
     value: price,
     onChange: e => setPrice(e.target.value)
   }), /*#__PURE__*/React.createElement("button", {
     className: "add-btn",
     onClick: submit
-  }, "\uFF0B \u65B0\u589E\u9858\u671B")), formError && /*#__PURE__*/React.createElement("div", {
+  }, "\uFF0B \u52A0\u65B0\u9858\u671B")), formError && /*#__PURE__*/React.createElement("div", {
     className: "form-error"
   }, formError));
 }
@@ -1885,9 +1885,9 @@ function ItemSettingsEditor({
     className: "item-editor"
   }, /*#__PURE__*/React.createElement("div", {
     className: "item-editor-title"
-  }, "\u8A55\u5206\u9805\u76EE\u8A2D\u5B9A"), /*#__PURE__*/React.createElement("div", {
+  }, "\u9805\u76EE\u8A2D\u5B9A"), /*#__PURE__*/React.createElement("div", {
     className: "item-editor-note"
-  }, "\u6539\u540D\u4FDD\u7559\u6B77\u53F2\u5206\u6578\uFF1B\u5C01\u5B58\u5F8C\u4E0D\u51FA\u73FE\u5728\u6BCF\u65E5\uFF0F\u9031\u88DC\u767B\uFF0C\u6B77\u53F2\u5206\u6578\u4ECD\u8A08\u5165\u7E3D\u5206\u3002"), CHILDREN.map(child => /*#__PURE__*/React.createElement("div", {
+  }, "\u6539\u540D\u4E86\u5F8C\uFF0C\u820A\u5206\u6578\u7336\u539F\u7B97\uFF1B\u56E5\u8D77\u4F86\u4E86\u5F8C\uFF0C\u9010\u5DE5\u7D00\u9304\u4F6E\u898F\u79AE\u62DC\u88DC\u767B\u8882\u51FA\u73FE\uFF0C\u820A\u5206\u6578\u7336\u539F\u7B97\u5165\u7E3D\u5206\u3002"), CHILDREN.map(child => /*#__PURE__*/React.createElement("div", {
     key: child.id,
     className: "item-editor-child"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1919,12 +1919,12 @@ function ItemSettingsEditor({
   }), /*#__PURE__*/React.createElement("button", {
     className: "item-editor-archive-btn",
     onClick: () => onArchiveItem(child.id, category, item.id, !item.archived)
-  }, item.archived ? '還原' : '封存'))), /*#__PURE__*/React.createElement("div", {
+  }, item.archived ? '提--出來' : '囥起來'))), /*#__PURE__*/React.createElement("div", {
     className: "item-editor-row"
   }, /*#__PURE__*/React.createElement("input", {
     className: "input item-editor-input",
     type: "text",
-    placeholder: "\u65B0\u589E\u9805\u76EE\u540D\u7A31",
+    placeholder: "\u65B0\u9805\u76EE\u540D",
     value: drafts[`${child.id}:${category}`] || '',
     onChange: e => setDrafts(prev => ({
       ...prev,
@@ -1936,7 +1936,7 @@ function ItemSettingsEditor({
   }), /*#__PURE__*/React.createElement("button", {
     className: "item-editor-add-btn",
     onClick: () => addItem(child.id, category)
-  }, "\u65B0\u589E")))))));
+  }, "\u52A0\u65B0")))))));
 }
 function TotalView({
   data,
@@ -2015,27 +2015,27 @@ function TotalView({
   })), /*#__PURE__*/React.createElement("button", {
     className: "settings-toggle allow",
     onClick: () => setShowSettings(v => !v)
-  }, showSettings ? '▲ 隱藏設定' : '⚙️ 調整匯率 / 起始底分 / 評分項目'), showSettings && /*#__PURE__*/React.createElement("div", {
+  }, showSettings ? '▲ 隱藏設定' : '⚙️ 換算率 / 起頭分 / 項目設定'), showSettings && /*#__PURE__*/React.createElement("div", {
     className: "settings-panel"
   }, /*#__PURE__*/React.createElement("div", {
     className: "settings-row"
-  }, /*#__PURE__*/React.createElement("span", null, "\u514C\u63DB\u532F\u7387\uFF081 \u9EDE = \u5E7E\u5143\uFF09"), /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("span", null, "\u63DB\u7B97\u7387\uFF081 \u9EDE = \u5E7E\u7B8D\uFF09"), /*#__PURE__*/React.createElement("input", {
     className: "input small",
     type: "text",
     inputMode: "decimal",
     value: exchangeRateInput ?? '',
     onChange: e => onExchangeRateChange(e.target.value),
-    "aria-label": "\u514C\u63DB\u532F\u7387"
+    "aria-label": "\u63DB\u7B97\u7387"
   })), CHILDREN.map(c => /*#__PURE__*/React.createElement("div", {
     className: "settings-row",
     key: c.id
-  }, /*#__PURE__*/React.createElement("span", null, c.emoji, " ", c.name, " \u8D77\u59CB\u5E95\u5206"), /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("span", null, c.emoji, " ", c.name, " \u8D77\u982D\u5206"), /*#__PURE__*/React.createElement("input", {
     className: "input small",
     type: "text",
     inputMode: "decimal",
     value: baseScoreInputs?.[c.id] ?? '',
     onChange: e => onBaseScoreChange(c.id, e.target.value),
-    "aria-label": `${c.name} 起始底分`
+    "aria-label": `${c.name} 起頭分`
   }))), /*#__PURE__*/React.createElement(ItemSettingsEditor, {
     itemSettings: itemSettings,
     onRenameItem: onRenameItem,
@@ -2203,7 +2203,7 @@ function LoginView({
     className: "input",
     type: "password",
     autoComplete: "current-password",
-    placeholder: "\u8ACB\u8F38\u5165\u5BC6\u78BC",
+    placeholder: "\u8ACB\u62CD\u5BC6\u78BC",
     value: password,
     onChange: e => setPassword(e.target.value),
     disabled: submitting
@@ -2456,7 +2456,7 @@ function App() {
         writePendingWrites(nextPending);
       }
     } else {
-      pendingErrors.current[key] = result && result.error || '送出失敗';
+      pendingErrors.current[key] = result && result.error || '送袂出去';
     }
     refreshPendingInfo();
     setSyncStatus(ok ? Object.keys(pendingErrors.current).length ? 'error' : Object.keys(pendingWrites.current).length ? 'connecting' : 'ok' : 'error');
@@ -2470,12 +2470,12 @@ function App() {
       const updates = pendingAtStart.updates;
       result = updates && typeof updates === 'object' && Object.keys(updates).length ? await dbPatch(updates) : {
         ok: false,
-        error: '待送出資料格式損壞'
+        error: '欲送的資料歹去矣'
       };
     } else if (pendingAtStart.value === undefined) {
       result = {
         ok: false,
-        error: '待送出資料格式損壞'
+        error: '欲送的資料歹去矣'
       };
     } else {
       result = await dbSet(key, pendingAtStart.value);
@@ -2545,7 +2545,7 @@ function App() {
   const discardPending = key => {
     if (readOnly) return;
     const label = PENDING_KEY_LABELS[key] || key;
-    if (!window.confirm(`確定放棄「${label}」這筆卡住的待送出資料？\n\n放棄後畫面會改以雲端版本為準，這筆只存在本機的修改會消失。建議先按「下載備份」保存一份。`)) return;
+    if (!window.confirm(`確定欲擲掉「${label}」這筆卡牢的資料？\n\n擲掉後畫面會以雲端的為準，這筆干焦佇這支手機的修改會消失。建議先按「下載備份」留一份。`)) return;
     const nextPending = {
       ...pendingWrites.current
     };
@@ -2846,8 +2846,8 @@ function App() {
     const balance = allTimeTotalForChild(data?.[childId], baseScores?.[childId], dayTypeSettings?.[childId], itemSettings?.[childId]).total;
     const childName = CHILDREN.find(c => c.id === childId)?.name || '';
     // 餘額不足仍可兌換（與既有扣點一致的故意設計），只在確認時提醒會變負分。
-    const warning = needed > balance ? `\n\n注意：目前餘額 ${balance} 點，兌換後會變成 ${balance - needed} 點（負分）。` : '';
-    if (!window.confirm(`確定讓${childName}兌換「${wish.name}」？\n將扣除 ${needed} 點（$${Number(wish.price).toLocaleString()}）。${warning}`)) return;
+    const warning = needed > balance ? `\n\n注意：這馬賰 ${balance} 點，換了後會變做 ${balance - needed} 點（負分）。` : '';
+    if (!window.confirm(`確定欲予${childName}換「${wish.name}」？\n會扣 ${needed} 點（$${Number(wish.price).toLocaleString()}）。${warning}`)) return;
     markLocalMutation();
     setData(prev => {
       const childData = prev[childId] || emptyChildData();
@@ -2857,7 +2857,7 @@ function App() {
         id: genId(),
         date: toDateStr(new Date()),
         points: needed,
-        reason: `兌換：${wish.name}`,
+        reason: `換願望：${wish.name}`,
         mode: 'wish',
         moneyAmount: wish.price,
         recordedBy: whoAmI
@@ -2922,7 +2922,7 @@ function App() {
     }));
   };
   const handleEnableReadOnly = () => {
-    if (!window.confirm('開啟小孩唯讀模式？\n\n開啟後只能看資料、不能修改；要解除需輸入爸爸或媽媽的登入密碼。')) return;
+    if (!window.confirm('欲開囡仔模式？\n\n開了後干焦會當看、袂當改；欲解除愛拍爸爸抑是媽媽的登入密碼。')) return;
     try {
       localStorage.setItem(LOCAL_READONLY_KEY, '1');
     } catch (e) {/* 存不進去仍先唯讀本次 */}
@@ -2932,18 +2932,18 @@ function App() {
     e.preventDefault();
     if (unlocking) return;
     if (!authUser?.email) {
-      setUnlockError('找不到登入帳號，請重新整理後再試。');
+      setUnlockError('揣無登入帳號，請重新整理閣試。');
       return;
     }
     if (!unlockPassword) {
-      setUnlockError('請輸入密碼。');
+      setUnlockError('請拍密碼。');
       return;
     }
     setUnlocking(true);
     setUnlockError('');
     try {
       const auth = await signInWithPassword(authUser.email, unlockPassword);
-      if (!AUTH_ALLOWED_USERS[auth.uid]) throw new Error('這個帳號沒有使用記分本的權限。');
+      if (!AUTH_ALLOWED_USERS[auth.uid]) throw new Error('這个帳號無使用記分本的權限。');
       applySignedInUser(auth);
       try {
         localStorage.removeItem(LOCAL_READONLY_KEY);
@@ -2952,7 +2952,7 @@ function App() {
       setUnlockPassword('');
       setUnlockOpen(false);
     } catch (err) {
-      setUnlockError(err && err.message || '密碼不正確，請再試一次。');
+      setUnlockError(err && err.message || '密碼毋著，請閣試一擺。');
     } finally {
       setUnlocking(false);
     }
@@ -3013,13 +3013,13 @@ function App() {
     title: syncStatus === 'ok' ? '雲端同步正常' : syncStatus === 'error' ? '無法連線雲端資料庫' : '連線中...'
   }), readOnly ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
     className: "kid-mode-badge"
-  }, "\uD83E\uDDD2 \u5C0F\u5B69\u6A21\u5F0F"), /*#__PURE__*/React.createElement("button", {
+  }, "\uD83E\uDDD2 \u56E1\u4ED4\u6A21\u5F0F"), /*#__PURE__*/React.createElement("button", {
     className: "logout-btn",
     onClick: () => {
       setUnlockError('');
       setUnlockOpen(true);
     }
-  }, "\u89E3\u9396")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, "\u958B\u9396")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "whoami"
   }, ['爸爸', '媽媽'].map(w => /*#__PURE__*/React.createElement("button", {
     key: w,
@@ -3028,26 +3028,26 @@ function App() {
   }, w))), /*#__PURE__*/React.createElement("button", {
     className: "logout-btn",
     onClick: handleEnableReadOnly,
-    title: "\u958B\u555F\u5F8C\u53EA\u80FD\u770B\u3001\u4E0D\u80FD\u6539\uFF0C\u89E3\u9664\u9700\u8F38\u5165\u5BC6\u78BC"
-  }, "\u5C0F\u5B69\u6A21\u5F0F"), /*#__PURE__*/React.createElement("button", {
+    title: "\u958B\u4E86\u5F8C\u5E72\u7126\u6703\u7576\u770B\u3001\u8882\u7576\u6539\uFF0C\u6B32\u89E3\u9664\u611B\u62CD\u5BC6\u78BC"
+  }, "\u56E1\u4ED4\u6A21\u5F0F"), /*#__PURE__*/React.createElement("button", {
     className: "logout-btn",
     onClick: handleSignOut,
     title: authUser && authUser.email ? `目前登入：${authUser.email}` : '登出'
   }, "\u767B\u51FA")))), syncStatus === 'error' && pendingInfo.length === 0 && /*#__PURE__*/React.createElement("div", {
     className: "sync-error-banner"
-  }, "\u26A0\uFE0F \u96F2\u7AEF\u540C\u6B65\u5931\u6557\uFF1B\u8CC7\u6599\u5DF2\u66AB\u5B58\u65BC\u672C\u6A5F\uFF0C\u6062\u5FA9\u7DB2\u8DEF\u5F8C\u6703\u81EA\u52D5\u91CD\u8A66"), pendingInfo.some(p => p.error || Date.now() - p.queuedAt > 20000) && /*#__PURE__*/React.createElement("div", {
+  }, "\u26A0\uFE0F \u4F6E\u96F2\u7AEF\u540C\u6B65\u5931\u6557\uFF1B\u8CC7\u6599\u5148\u56E5\u4F47\u9019\u652F\u624B\u6A5F\uFF0C\u7DB2\u8DEF\u597D\u77E3\u6703\u5BB6\u5DF1\u95A3\u8A66"), pendingInfo.some(p => p.error || Date.now() - p.queuedAt > 20000) && /*#__PURE__*/React.createElement("div", {
     className: "pending-banner"
-  }, /*#__PURE__*/React.createElement("div", null, "\u26A0\uFE0F \u6709\u8CC7\u6599\u5F85\u9001\u51FA\u5361\u4F4F\uFF08\u5176\u4ED6\u8CC7\u6599\u540C\u6B65\u6B63\u5E38\uFF09\uFF1A"), pendingInfo.filter(p => p.error || Date.now() - p.queuedAt > 20000).map(p => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, "\u26A0\uFE0F \u6709\u8CC7\u6599\u7336\u672A\u9001\u51FA\u53BB\u3001\u5361\u7262\u54A7\uFF08\u5176\u4ED6\u8CC7\u6599\u540C\u6B65\u6B63\u5E38\uFF09\uFF1A"), pendingInfo.filter(p => p.error || Date.now() - p.queuedAt > 20000).map(p => /*#__PURE__*/React.createElement("div", {
     className: "pending-row",
     key: p.key
-  }, /*#__PURE__*/React.createElement("span", null, PENDING_KEY_LABELS[p.key] || p.key, p.error ? `（${p.error}）` : '（送出中逾時）'), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", null, PENDING_KEY_LABELS[p.key] || p.key, p.error ? `（${p.error}）` : '（送傷久矣）'), /*#__PURE__*/React.createElement("button", {
     onClick: () => retryPendingWrites()
-  }, "\u7ACB\u5373\u91CD\u8A66"), /*#__PURE__*/React.createElement("button", {
+  }, "\u95A3\u8A66\u4E00\u64FA"), /*#__PURE__*/React.createElement("button", {
     onClick: downloadPendingBackup
   }, "\u4E0B\u8F09\u5099\u4EFD"), !readOnly && /*#__PURE__*/React.createElement("button", {
     className: "danger",
     onClick: () => discardPending(p.key)
-  }, "\u653E\u68C4\u9019\u7B46")))), /*#__PURE__*/React.createElement("div", {
+  }, "\u64F2\u6389\u9019\u7B46")))), /*#__PURE__*/React.createElement("div", {
     className: "main-scroll"
   }, activeTab === 'daily' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ChildSwitch, {
     activeId: activeChild,
@@ -3142,9 +3142,9 @@ function App() {
     className: "sheet-header"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "sheet-item"
-  }, "\u89E3\u9664\u5C0F\u5B69\u552F\u8B80\u6A21\u5F0F"), /*#__PURE__*/React.createElement("div", {
+  }, "\u89E3\u9664\u56E1\u4ED4\u6A21\u5F0F"), /*#__PURE__*/React.createElement("div", {
     className: "sheet-date"
-  }, "\u8ACB\u8F38\u5165", whoAmI, "\u7684\u767B\u5165\u5BC6\u78BC")), /*#__PURE__*/React.createElement("button", {
+  }, "\u8ACB\u62CD", whoAmI, "\u7684\u767B\u5165\u5BC6\u78BC")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "icon-btn",
     onClick: () => setUnlockOpen(false)
@@ -3152,7 +3152,7 @@ function App() {
     className: "input",
     type: "password",
     autoComplete: "current-password",
-    placeholder: "\u8ACB\u8F38\u5165\u5BC6\u78BC",
+    placeholder: "\u8ACB\u62CD\u5BC6\u78BC",
     value: unlockPassword,
     onChange: e => setUnlockPassword(e.target.value),
     disabled: unlocking,
@@ -3170,7 +3170,7 @@ function App() {
       marginTop: 14,
       width: '100%'
     }
-  }, unlocking ? '驗證中…' : '解鎖'))), /*#__PURE__*/React.createElement("div", {
+  }, unlocking ? '檢查中…' : '開鎖'))), /*#__PURE__*/React.createElement("div", {
     className: "bottom-nav"
   }, /*#__PURE__*/React.createElement("button", {
     className: `nav-btn${activeTab === 'daily' ? ' active' : ''}`,

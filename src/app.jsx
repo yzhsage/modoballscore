@@ -214,11 +214,11 @@ function readPendingWrites() {
 const PENDING_KEY_LABELS = {
   'records-duoduo': '多多紀錄',
   'records-qiuqiu': '球球紀錄',
-  'daytype-settings': '上課／假日設定',
+  'daytype-settings': '讀冊日／放假日設定',
   'daytype-overrides': '舊版日期設定',
-  'settings-base-score': '起始底分',
-  'settings-exchange-rate': '兌換匯率',
-  'settings-items': '評分項目設定',
+  'settings-base-score': '起頭分',
+  'settings-exchange-rate': '換算率',
+  'settings-items': '項目設定',
 };
 function writePendingWrites(value) {
   try { localStorage.setItem(LOCAL_PENDING_KEY, JSON.stringify(value)); return true; }
@@ -379,9 +379,9 @@ async function dbGet(key, fallback) {
   }
 }
 function describeWriteError(e, res) {
-  if (res && !res.ok) return `雲端拒絕（HTTP ${res.status}）`;
-  if (e && e.name === 'AbortError') return '連線逾時';
-  return '網路連線失敗';
+  if (res && !res.ok) return `雲端毋收（HTTP ${res.status}）`;
+  if (e && e.name === 'AbortError') return '連線傷久';
+  return '網路連袂上';
 }
 async function dbSet(key, value) {
   try {
@@ -454,9 +454,9 @@ const LEGACY_ITEM_NAME_TO_ID = {
   '算術': 'math', '語言': 'language', '行為': 'behavior',
 };
 const ITEM_CATEGORIES = [
-  ['common', '共同項目'],
-  ['school', '上課特別項目'],
-  ['holiday', '假日特別項目'],
+  ['common', '逐工項目'],
+  ['school', '讀冊日特別項目'],
+  ['holiday', '放假日特別項目'],
 ];
 function cloneDefaultItems() {
   return {
@@ -931,7 +931,7 @@ function DailyRecordView({ childId, childData, dayTypeSettings, itemSettings, wh
           </div>
         ))}
       </div>
-      <div className="recorded-note">當日小計 {dayScoreTotal(day, selectedDate, childSettings, childItemSettings) >= 0 ? '+' : ''}{dayScoreTotal(day, selectedDate, childSettings, childItemSettings)} 分・最後由【 {day.recordedBy || whoAmI} 】紀錄</div>
+      <div className="recorded-note">這工小計 {dayScoreTotal(day, selectedDate, childSettings, childItemSettings) >= 0 ? '+' : ''}{dayScoreTotal(day, selectedDate, childSettings, childItemSettings)} 分・上尾仔是【 {day.recordedBy || whoAmI} 】記的</div>
     </div>
   );
 }
@@ -1063,7 +1063,7 @@ function BreakdownList({ totals, childItemSettings }) {
         const v = itemTotals[item.id] || 0;
         return (
           <div className="breakdown-row" key={item.id}>
-            <span>{item.name}{item.archived ? '（已封存）' : ''}</span>
+            <span>{item.name}{item.archived ? '（囥起來矣）' : ''}</span>
             <span className={v > 0 ? 'pos' : v < 0 ? 'neg' : ''}>{v > 0 ? `+${v}` : v}</span>
           </div>
         );
@@ -1270,8 +1270,8 @@ function WishList({ child, wishes, balance, exchangeRate, onAddWish, onDeleteWis
 
   const submit = () => {
     const priceNumber = finiteNumber(price);
-    if (!name.trim()) { setFormError('請填寫願望名稱'); return; }
-    if (priceNumber === null || priceNumber <= 0) { setFormError('請輸入大於 0 的價格'); return; }
+    if (!name.trim()) { setFormError('請填願望名'); return; }
+    if (priceNumber === null || priceNumber <= 0) { setFormError('價錢愛比 0 較大'); return; }
     setFormError('');
     onAddWish(child.id, { name: name.trim(), price: priceNumber });
     setName('');
@@ -1280,9 +1280,9 @@ function WishList({ child, wishes, balance, exchangeRate, onAddWish, onDeleteWis
 
   return (
     <div className="wish-section">
-      <div className="section-title" style={{ color: child.color }}>{child.emoji} {child.name} 的願望清單</div>
+      <div className="section-title" style={{ color: child.color }}>{child.emoji} {child.name} 的願望單</div>
       {safeWishes.length === 0 ? (
-        <div className="empty-note">尚無願望，先新增一個目標吧</div>
+        <div className="empty-note">猶無願望，先加一个目標</div>
       ) : (
         <div className="wish-list">
           {safeWishes.map((wish) => {
@@ -1292,14 +1292,14 @@ function WishList({ child, wishes, balance, exchangeRate, onAddWish, onDeleteWis
               <div className="wish-row" key={wish.id}>
                 <div className="wish-head">
                   <span className="wish-name">{wish.name}</span>
-                  <span className="wish-price">${Number(wish.price).toLocaleString()}・需 {needed} 點</span>
+                  <span className="wish-price">${Number(wish.price).toLocaleString()}・愛 {needed} 點</span>
                 </div>
                 <div className="wish-progress"><div className="wish-progress-bar" style={{ width: `${pct}%`, background: child.color }} /></div>
                 <div className="wish-meta">
-                  <span>目前 {safeBalance} 點{needed > safeBalance ? `，還差 ${needed - safeBalance} 點` : '，可以兌換了！'}</span>
+                  <span>這馬 {safeBalance} 點{needed > safeBalance ? `，猶欠 ${needed - safeBalance} 點` : '，會當換矣！'}</span>
                   <span className="wish-actions">
-                    <button className="wish-redeem-btn" onClick={() => onRedeemWish(child.id, wish)}>兌換</button>
-                    <button className="wish-delete-btn" onClick={() => { if (window.confirm(`確定刪除願望「${wish.name}」？`)) onDeleteWish(child.id, wish.id); }}>刪除</button>
+                    <button className="wish-redeem-btn" onClick={() => onRedeemWish(child.id, wish)}>換</button>
+                    <button className="wish-delete-btn" onClick={() => { if (window.confirm(`確定欲刣掉願望「${wish.name}」？`)) onDeleteWish(child.id, wish.id); }}>刣掉</button>
                   </span>
                 </div>
               </div>
@@ -1308,9 +1308,9 @@ function WishList({ child, wishes, balance, exchangeRate, onAddWish, onDeleteWis
         </div>
       )}
       <div className="wish-form">
-        <input type="text" className="input" placeholder="願望名稱，例如：樂高積木" value={name} onChange={(e) => setName(e.target.value)} />
-        <input type="number" min="0.01" max="1000000" step="any" className="input" placeholder="價格 ($)" value={price} onChange={(e) => setPrice(e.target.value)} />
-        <button className="add-btn" onClick={submit}>＋ 新增願望</button>
+        <input type="text" className="input" placeholder="願望名，譬論講：樂高積木" value={name} onChange={(e) => setName(e.target.value)} />
+        <input type="number" min="0.01" max="1000000" step="any" className="input" placeholder="價錢 ($)" value={price} onChange={(e) => setPrice(e.target.value)} />
+        <button className="add-btn" onClick={submit}>＋ 加新願望</button>
       </div>
       {formError && <div className="form-error">{formError}</div>}
     </div>
@@ -1328,8 +1328,8 @@ function ItemSettingsEditor({ itemSettings, onRenameItem, onAddItem, onArchiveIt
   };
   return (
     <div className="item-editor">
-      <div className="item-editor-title">評分項目設定</div>
-      <div className="item-editor-note">改名保留歷史分數；封存後不出現在每日／週補登，歷史分數仍計入總分。</div>
+      <div className="item-editor-title">項目設定</div>
+      <div className="item-editor-note">改名了後，舊分數猶原算；囥起來了後，逐工紀錄佮規禮拜補登袂出現，舊分數猶原算入總分。</div>
       {CHILDREN.map((child) => (
         <div key={child.id} className="item-editor-child">
           <div className="item-editor-child-name" style={{ color: child.color }}>{child.emoji} {child.name}</div>
@@ -1354,19 +1354,19 @@ function ItemSettingsEditor({ itemSettings, onRenameItem, onAddItem, onArchiveIt
                   <button
                     className="item-editor-archive-btn"
                     onClick={() => onArchiveItem(child.id, category, item.id, !item.archived)}
-                  >{item.archived ? '還原' : '封存'}</button>
+                  >{item.archived ? '提--出來' : '囥起來'}</button>
                 </div>
               ))}
               <div className="item-editor-row">
                 <input
                   className="input item-editor-input"
                   type="text"
-                  placeholder="新增項目名稱"
+                  placeholder="新項目名"
                   value={drafts[`${child.id}:${category}`] || ''}
                   onChange={(e) => setDrafts((prev) => ({ ...prev, [`${child.id}:${category}`]: e.target.value }))}
                   onKeyDown={(e) => { if (e.key === 'Enter') addItem(child.id, category); }}
                 />
-                <button className="item-editor-add-btn" onClick={() => addItem(child.id, category)}>新增</button>
+                <button className="item-editor-add-btn" onClick={() => addItem(child.id, category)}>加新</button>
               </div>
             </div>
           ))}
@@ -1429,18 +1429,18 @@ function TotalView({
       </div>
 
       <button className="settings-toggle allow" onClick={() => setShowSettings((v) => !v)}>
-        {showSettings ? '▲ 隱藏設定' : '⚙️ 調整匯率 / 起始底分 / 評分項目'}
+        {showSettings ? '▲ 隱藏設定' : '⚙️ 換算率 / 起頭分 / 項目設定'}
       </button>
       {showSettings && (
         <div className="settings-panel">
           <div className="settings-row">
-            <span>兌換匯率（1 點 = 幾元）</span>
-            <input className="input small" type="text" inputMode="decimal" value={exchangeRateInput ?? ''} onChange={(e) => onExchangeRateChange(e.target.value)} aria-label="兌換匯率" />
+            <span>換算率（1 點 = 幾箍）</span>
+            <input className="input small" type="text" inputMode="decimal" value={exchangeRateInput ?? ''} onChange={(e) => onExchangeRateChange(e.target.value)} aria-label="換算率" />
           </div>
           {CHILDREN.map((c) => (
             <div className="settings-row" key={c.id}>
-              <span>{c.emoji} {c.name} 起始底分</span>
-              <input className="input small" type="text" inputMode="decimal" value={baseScoreInputs?.[c.id] ?? ''} onChange={(e) => onBaseScoreChange(c.id, e.target.value)} aria-label={`${c.name} 起始底分`} />
+              <span>{c.emoji} {c.name} 起頭分</span>
+              <input className="input small" type="text" inputMode="decimal" value={baseScoreInputs?.[c.id] ?? ''} onChange={(e) => onBaseScoreChange(c.id, e.target.value)} aria-label={`${c.name} 起頭分`} />
             </div>
           ))}
           <ItemSettingsEditor
@@ -1574,7 +1574,7 @@ function LoginView({ onSignedIn }) {
             className="input"
             type="password"
             autoComplete="current-password"
-            placeholder="請輸入密碼"
+            placeholder="請拍密碼"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={submitting}
@@ -1799,7 +1799,7 @@ function App() {
         writePendingWrites(nextPending);
       }
     } else {
-      pendingErrors.current[key] = (result && result.error) || '送出失敗';
+      pendingErrors.current[key] = (result && result.error) || '送袂出去';
     }
     refreshPendingInfo();
     setSyncStatus(ok
@@ -1815,9 +1815,9 @@ function App() {
       const updates = pendingAtStart.updates;
       result = updates && typeof updates === 'object' && Object.keys(updates).length
         ? await dbPatch(updates)
-        : { ok: false, error: '待送出資料格式損壞' };
+        : { ok: false, error: '欲送的資料歹去矣' };
     } else if (pendingAtStart.value === undefined) {
-      result = { ok: false, error: '待送出資料格式損壞' };
+      result = { ok: false, error: '欲送的資料歹去矣' };
     } else {
       result = await dbSet(key, pendingAtStart.value);
     }
@@ -1865,7 +1865,7 @@ function App() {
   const discardPending = (key) => {
     if (readOnly) return;
     const label = PENDING_KEY_LABELS[key] || key;
-    if (!window.confirm(`確定放棄「${label}」這筆卡住的待送出資料？\n\n放棄後畫面會改以雲端版本為準，這筆只存在本機的修改會消失。建議先按「下載備份」保存一份。`)) return;
+    if (!window.confirm(`確定欲擲掉「${label}」這筆卡牢的資料？\n\n擲掉後畫面會以雲端的為準，這筆干焦佇這支手機的修改會消失。建議先按「下載備份」留一份。`)) return;
     const nextPending = { ...pendingWrites.current };
     delete nextPending[key];
     pendingWrites.current = nextPending;
@@ -2069,8 +2069,8 @@ function App() {
     const balance = allTimeTotalForChild(data?.[childId], baseScores?.[childId], dayTypeSettings?.[childId], itemSettings?.[childId]).total;
     const childName = CHILDREN.find((c) => c.id === childId)?.name || '';
     // 餘額不足仍可兌換（與既有扣點一致的故意設計），只在確認時提醒會變負分。
-    const warning = needed > balance ? `\n\n注意：目前餘額 ${balance} 點，兌換後會變成 ${balance - needed} 點（負分）。` : '';
-    if (!window.confirm(`確定讓${childName}兌換「${wish.name}」？\n將扣除 ${needed} 點（$${Number(wish.price).toLocaleString()}）。${warning}`)) return;
+    const warning = needed > balance ? `\n\n注意：這馬賰 ${balance} 點，換了後會變做 ${balance - needed} 點（負分）。` : '';
+    if (!window.confirm(`確定欲予${childName}換「${wish.name}」？\n會扣 ${needed} 點（$${Number(wish.price).toLocaleString()}）。${warning}`)) return;
     markLocalMutation();
     setData((prev) => {
       const childData = prev[childId] || emptyChildData();
@@ -2080,7 +2080,7 @@ function App() {
         id: genId(),
         date: toDateStr(new Date()),
         points: needed,
-        reason: `兌換：${wish.name}`,
+        reason: `換願望：${wish.name}`,
         mode: 'wish',
         moneyAmount: wish.price,
         recordedBy: whoAmI,
@@ -2130,27 +2130,27 @@ function App() {
   };
 
   const handleEnableReadOnly = () => {
-    if (!window.confirm('開啟小孩唯讀模式？\n\n開啟後只能看資料、不能修改；要解除需輸入爸爸或媽媽的登入密碼。')) return;
+    if (!window.confirm('欲開囡仔模式？\n\n開了後干焦會當看、袂當改；欲解除愛拍爸爸抑是媽媽的登入密碼。')) return;
     try { localStorage.setItem(LOCAL_READONLY_KEY, '1'); } catch (e) { /* 存不進去仍先唯讀本次 */ }
     setReadOnly(true);
   };
   const handleUnlock = async (e) => {
     e.preventDefault();
     if (unlocking) return;
-    if (!authUser?.email) { setUnlockError('找不到登入帳號，請重新整理後再試。'); return; }
-    if (!unlockPassword) { setUnlockError('請輸入密碼。'); return; }
+    if (!authUser?.email) { setUnlockError('揣無登入帳號，請重新整理閣試。'); return; }
+    if (!unlockPassword) { setUnlockError('請拍密碼。'); return; }
     setUnlocking(true);
     setUnlockError('');
     try {
       const auth = await signInWithPassword(authUser.email, unlockPassword);
-      if (!AUTH_ALLOWED_USERS[auth.uid]) throw new Error('這個帳號沒有使用記分本的權限。');
+      if (!AUTH_ALLOWED_USERS[auth.uid]) throw new Error('這个帳號無使用記分本的權限。');
       applySignedInUser(auth);
       try { localStorage.removeItem(LOCAL_READONLY_KEY); } catch (err) { /* 忽略 */ }
       setReadOnly(false);
       setUnlockPassword('');
       setUnlockOpen(false);
     } catch (err) {
-      setUnlockError((err && err.message) || '密碼不正確，請再試一次。');
+      setUnlockError((err && err.message) || '密碼毋著，請閣試一擺。');
     } finally {
       setUnlocking(false);
     }
@@ -2198,8 +2198,8 @@ function App() {
               <div className={`sync-dot ${syncStatus}`} title={syncStatus === 'ok' ? '雲端同步正常' : syncStatus === 'error' ? '無法連線雲端資料庫' : '連線中...'} />
               {readOnly ? (
                 <>
-                  <span className="kid-mode-badge">🧒 小孩模式</span>
-                  <button className="logout-btn" onClick={() => { setUnlockError(''); setUnlockOpen(true); }}>解鎖</button>
+                  <span className="kid-mode-badge">🧒 囡仔模式</span>
+                  <button className="logout-btn" onClick={() => { setUnlockError(''); setUnlockOpen(true); }}>開鎖</button>
                 </>
               ) : (
                 <>
@@ -2208,7 +2208,7 @@ function App() {
                       <button key={w} className={whoAmI === w ? 'active' : ''} onClick={() => handleWhoAmI(w)}>{w}</button>
                     ))}
                   </div>
-                  <button className="logout-btn" onClick={handleEnableReadOnly} title="開啟後只能看、不能改，解除需輸入密碼">小孩模式</button>
+                  <button className="logout-btn" onClick={handleEnableReadOnly} title="開了後干焦會當看、袂當改，欲解除愛拍密碼">囡仔模式</button>
                   <button
                     className="logout-btn"
                     onClick={handleSignOut}
@@ -2219,17 +2219,17 @@ function App() {
             </div>
           </div>
           {syncStatus === 'error' && pendingInfo.length === 0 && (
-            <div className="sync-error-banner">⚠️ 雲端同步失敗；資料已暫存於本機，恢復網路後會自動重試</div>
+            <div className="sync-error-banner">⚠️ 佮雲端同步失敗；資料先囥佇這支手機，網路好矣會家己閣試</div>
           )}
           {pendingInfo.some((p) => p.error || Date.now() - p.queuedAt > 20000) && (
             <div className="pending-banner">
-              <div>⚠️ 有資料待送出卡住（其他資料同步正常）：</div>
+              <div>⚠️ 有資料猶未送出去、卡牢咧（其他資料同步正常）：</div>
               {pendingInfo.filter((p) => p.error || Date.now() - p.queuedAt > 20000).map((p) => (
                 <div className="pending-row" key={p.key}>
-                  <span>{PENDING_KEY_LABELS[p.key] || p.key}{p.error ? `（${p.error}）` : '（送出中逾時）'}</span>
-                  <button onClick={() => retryPendingWrites()}>立即重試</button>
+                  <span>{PENDING_KEY_LABELS[p.key] || p.key}{p.error ? `（${p.error}）` : '（送傷久矣）'}</span>
+                  <button onClick={() => retryPendingWrites()}>閣試一擺</button>
                   <button onClick={downloadPendingBackup}>下載備份</button>
-                  {!readOnly && <button className="danger" onClick={() => discardPending(p.key)}>放棄這筆</button>}
+                  {!readOnly && <button className="danger" onClick={() => discardPending(p.key)}>擲掉這筆</button>}
                 </div>
               ))}
             </div>
@@ -2328,8 +2328,8 @@ function App() {
               <form className="sheet unlock-sheet" onClick={(e) => e.stopPropagation()} onSubmit={handleUnlock}>
                 <div className="sheet-header">
                   <div>
-                    <div className="sheet-item">解除小孩唯讀模式</div>
-                    <div className="sheet-date">請輸入{whoAmI}的登入密碼</div>
+                    <div className="sheet-item">解除囡仔模式</div>
+                    <div className="sheet-date">請拍{whoAmI}的登入密碼</div>
                   </div>
                   <button type="button" className="icon-btn" onClick={() => setUnlockOpen(false)}>✕</button>
                 </div>
@@ -2337,7 +2337,7 @@ function App() {
                   className="input"
                   type="password"
                   autoComplete="current-password"
-                  placeholder="請輸入密碼"
+                  placeholder="請拍密碼"
                   value={unlockPassword}
                   onChange={(e) => setUnlockPassword(e.target.value)}
                   disabled={unlocking}
@@ -2345,7 +2345,7 @@ function App() {
                 />
                 {unlockError && <div className="form-error" style={{ marginTop: 10 }}>{unlockError}</div>}
                 <button className="add-btn" type="submit" disabled={unlocking} style={{ marginTop: 14, width: '100%' }}>
-                  {unlocking ? '驗證中…' : '解鎖'}
+                  {unlocking ? '檢查中…' : '開鎖'}
                 </button>
               </form>
             </div>
